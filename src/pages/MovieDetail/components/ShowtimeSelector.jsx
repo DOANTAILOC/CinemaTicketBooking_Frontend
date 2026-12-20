@@ -55,7 +55,7 @@ export default function ShowtimeSelector({
                   {/* Format Heading Left */}
                   <div className="flex-shrink-0 flex items-center gap-2">
                     <h4 className="text-body2 font-bold text-text-main tracking-wider">
-                      {format.format && format.lang ? `${format.format} · ${format.lang}` : format.name}
+                      {format.format && format.lang ? `${format.format} ${format.lang}` : format.name}
                     </h4>
                   </div>
 

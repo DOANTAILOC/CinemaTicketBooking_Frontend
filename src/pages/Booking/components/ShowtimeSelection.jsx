@@ -549,9 +549,8 @@ export default function ShowtimeSelection({ booking, setBooking, movies, dateWin
               {Object.entries(showtimesByLang).map(([groupLabel, { format, lang, slots }]) => {
                 return (
                   <div key={groupLabel} className="space-y-3 text-left">
-                    <div className="flex items-center gap-1.5 text-xs font-semibold text-zinc-300">
+                    <div className="flex items-center gap-1 text-xs font-semibold text-zinc-300">
                       <span>{format}</span>
-                      <span className="text-zinc-500">·</span>
                       <span className="text-zinc-400 font-medium">{lang}</span>
                     </div>
 
