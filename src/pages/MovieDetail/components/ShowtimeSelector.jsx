@@ -50,7 +50,7 @@ export default function ShowtimeSelector({
               formatsToDisplay.map((format) => (
                 <div
                   key={format.name}
-                  className="bg-zinc-900/30 border border-zinc-800 rounded-xl p-4 sm:p-5 flex flex-col md:flex-row md:items-start justify-between gap-4"
+                  className="bg-zinc-900/30 border border-zinc-800 rounded-xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4"
                 >
                   {/* Format Heading Left */}
                   <div className="flex-shrink-0 flex items-center gap-2">
