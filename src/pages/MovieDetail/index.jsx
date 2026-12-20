@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { getMovieById, getRelatedMovies } from '../../services/movieService';
 import MovieCard from '../../components/MovieCard';
+import MoviePoster from '../../components/MoviePoster';
 import { useTrailerStore } from '../../store/trailerStore';
 import SectionHeading from '../../components/SectionHeading';
 import AmbientGlow from '../../components/AmbientGlow';
@@ -503,7 +504,7 @@ export default function MovieDetail() {
           <div className="flex flex-col sm:flex-row gap-6 md:gap-8 -mt-16 sm:-mt-24 md:-mt-32 items-start text-left mb-12">
             {/* Vertical Movie Poster */}
             <div className="w-44 sm:w-48 md:w-56 aspect-[2/3] rounded-lg overflow-hidden border-4 border-bg-dark bg-zinc-800 shadow-2xl flex-shrink-0">
-              <img src={movie.posterUrl} alt={movie.title} className="w-full h-full object-cover" />
+              <MoviePoster src={movie.posterUrl} alt={movie.title} className="w-full h-full object-cover" />
             </div>
 
             {/* Details Column next to poster */}

@@ -4,6 +4,7 @@ import { getNowShowing, getComingSoon, updateSpecialList } from '../services/mov
 import { getAllEvents } from '../services/eventService';
 import HeroSlider from '../components/HeroSlider';
 import MovieCard from '../components/MovieCard';
+import MoviePoster from '../components/MoviePoster';
 import TabFilter from '../components/TabFilter';
 import SectionHeading from '../components/SectionHeading';
 import AgeRatingTag from '../components/AgeRatingTag';
@@ -288,7 +289,7 @@ export default function Home() {
                             : 'border border-zinc-700/70 opacity-80 hover:opacity-100 hover:scale-105 hover:-translate-y-2'
                         }`}
                       >
-                        <img
+                        <MoviePoster
                           src={movie.posterUrl}
                           alt={movie.title}
                           className="w-full h-full object-cover select-none transition-transform duration-500 group-hover/card:scale-105"

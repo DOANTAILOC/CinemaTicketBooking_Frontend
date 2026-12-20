@@ -225,6 +225,7 @@ export const useBookingStore = create((set, get) => ({
 
   // Fetch danh sách sản phẩm/combo từ BE (cached)
   fetchProducts: async () => {
+    if (USE_MOCK) return;
     const { products } = get();
     if (products.length > 0) return; // Already cached
     try {

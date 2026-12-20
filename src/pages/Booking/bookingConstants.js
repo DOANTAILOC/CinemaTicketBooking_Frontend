@@ -66,6 +66,10 @@ export const COMBOS = [
   { id: 'c5', name: 'Combo Đôi', desc: '1 Bắp rang lớn + 2 Nước ngọt vừa', price: 99_000, icon: '🎉' },
 ];
 
+export const DEMO_PAYMENT_METHOD = {
+  id: 'DEMO', name: 'Thanh toán mô phỏng', desc: 'Dùng để nhận vé mẫu. Không cần nhập thông tin thanh toán.', bg: '#15803d', letter: 'D',
+};
+
 export const PAYMENT_METHODS = [
   { id: 'VNPAY', name: 'Cổng thanh toán VNPAY', desc: 'Thanh toán quét mã QR qua ứng dụng ngân hàng hoặc thẻ ATM nội địa, thẻ quốc tế.', bg: '#005bab', letter: 'V' },
   { id: 'MOMO', name: 'Ví MoMo', desc: 'Thanh toán nhanh chóng và bảo mật qua Ví điện tử MoMo.', bg: '#a50e5f', letter: 'M' },

@@ -3,8 +3,11 @@
  * Handles toggling between Mock data and real API using environment variables & localStorage.
  */
 
+export const PORTFOLIO_DEMO = import.meta.env.MODE === 'portfolio';
+
 // 1. Get mock preference from localStorage or fallback to environment variable
 const getUseMockPreference = () => {
+  if (PORTFOLIO_DEMO) return true;
   const localStorageVal = localStorage.getItem('VITE_USE_MOCK_DATA');
   if (localStorageVal !== null) {
     return localStorageVal === 'true';

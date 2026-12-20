@@ -4,6 +4,7 @@ import TrailerModal from '../components/TrailerModal';
 import AIChatbotWidget from '../components/AIChatbotWidget';
 import { useAuthStore } from '../store/authStore';
 import { getAllMovies } from '../services/movieService';
+import { PORTFOLIO_DEMO } from '../services/apiConfig';
 import { Search, Bell, CircleUser, ChevronDown, Menu, X, History, LogOut, LayoutDashboard, MapPin, Phone, Mail, Clock } from 'lucide-react';
 
 export default function MainLayout() {
@@ -489,6 +490,11 @@ export default function MainLayout() {
       </header>
 
       <main className="flex-grow">
+        {PORTFOLIO_DEMO && (
+          <p className="border-b border-white/10 bg-zinc-900 px-4 py-2 text-center text-xs text-zinc-300">
+            Bản demo đặt vé. Bạn có thể thử toàn bộ luồng và nhận vé mẫu miễn phí.
+          </p>
+        )}
         <Outlet />
       </main>
 

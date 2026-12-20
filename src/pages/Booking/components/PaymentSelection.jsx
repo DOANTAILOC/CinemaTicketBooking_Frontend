@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { PAYMENT_METHODS } from '../bookingConstants';
+import { DEMO_PAYMENT_METHOD, PAYMENT_METHODS } from '../bookingConstants';
+import { PORTFOLIO_DEMO } from '../../../services/apiConfig';
 import { useBookingStore } from '../../../store/bookingStore';
 import Toast from '../../../components/Toast';
 
@@ -42,7 +43,7 @@ export default function PaymentSelection({ booking, setBooking }) {
         })
     : PAYMENT_METHODS;
 
-  const displayedMethods = rawMethods;
+  const displayedMethods = PORTFOLIO_DEMO ? [DEMO_PAYMENT_METHOD] : rawMethods;
 
   const handleSelectMethod = (id, name) => {
     const target = displayedMethods.find((m) => m.id === id);
@@ -66,10 +67,12 @@ export default function PaymentSelection({ booking, setBooking }) {
         {displayedMethods.map((pm) => {
           const sel = booking.payment === pm.id;
           return (
-            <div
+            <button
+              type="button"
               key={pm.id}
               onClick={() => handleSelectMethod(pm.id, pm.name)}
-              className={`flex items-center gap-4 p-3.5 rounded-xl cursor-pointer transition-all hover:bg-white/4 group select-none ${
+              aria-pressed={sel}
+              className={`w-full text-left flex items-center gap-4 p-3.5 rounded-xl cursor-pointer transition-all hover:bg-white/4 group select-none ${
                 sel ? 'border border-white/10' : 'border border-transparent'
               }`}
               style={{ background: 'transparent' }}
@@ -99,7 +102,7 @@ export default function PaymentSelection({ booking, setBooking }) {
                 <p className="text-white text-sm font-semibold">{pm.name}</p>
                 <p className="text-zinc-500 text-xs mt-0.5">{pm.desc}</p>
               </div>
-            </div>
+            </button>
           );
         })}
       </div>

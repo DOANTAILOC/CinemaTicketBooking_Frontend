@@ -5,6 +5,7 @@ import { Autoplay, Navigation, Pagination } from 'swiper/modules';
 import { useTrailerStore } from '../store/trailerStore';
 import SectionHeading from './SectionHeading';
 import AgeRatingTag from './AgeRatingTag';
+import MoviePoster from './MoviePoster';
 
 import 'swiper/css';
 import 'swiper/css/navigation';
@@ -315,7 +316,7 @@ export default function HeroSlider({ movies }) {
                     ? 'border-2 border-text-sub2 shadow-xl shadow-black/60'
                     : 'border border-zinc-800'
                     }`}>
-                    <img src={movie.posterUrl} alt={movie.title} className="w-full h-full object-cover" />
+                    <MoviePoster src={movie.posterUrl} alt={movie.title} className="w-full h-full object-cover" />
                   </div>
                 </div>
 

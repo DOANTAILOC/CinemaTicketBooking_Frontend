@@ -4,8 +4,9 @@ import { getNowShowing } from '../../services/movieService';
 import { useBookingStore } from '../../store/bookingStore';
 import { useAuthStore } from '../../store/authStore';
 import { ALL_DATES, SHOWTIMES, COMBOS } from './bookingConstants';
-import { formatTimer, generateVnPayUrl, fmtVND, findOrphanSeats, groupSeatsByDisplay } from './bookingUtils';
-import { USE_MOCK } from '../../services/apiConfig';
+import { formatTimer, generateVnPayUrl, fmtVND, groupSeatsByDisplay } from './bookingUtils';
+import { findOrphanSeats } from './seatLayout';
+import { PORTFOLIO_DEMO, USE_MOCK } from '../../services/apiConfig';
 import apiClient from '../../services/apiClient';
 
 // Sub-components
@@ -18,8 +19,18 @@ import BookingSummary from './components/BookingSummary';
 import SuccessScreen from './components/SuccessScreen';
 import FailureScreen from './components/FailureScreen';
 import AgeRatingTag from '../../components/AgeRatingTag';
+import MoviePoster from '../../components/MoviePoster';
 import { preventOrphan } from '../../utils/textUtils';
 import FilmReelLoader from '../../components/FilmReelLoader';
+
+function getSeatSelectionHint(ticketCount, selectedCount) {
+  if (ticketCount === 0) return 'Chọn số vé để bắt đầu chọn ghế.';
+
+  const remaining = ticketCount - selectedCount;
+  if (remaining > 0) return `Chọn thêm ${remaining} ghế.`;
+  if (remaining < 0) return `Bỏ chọn ${-remaining} ghế.`;
+  return '';
+}
 
 export default function Booking() {
   const {
@@ -32,6 +43,7 @@ export default function Booking() {
     showtime,
     setShowtime,
     selectedSeats,
+    ticketCount,
     combos,
     setCombos,
     payment,
@@ -196,7 +208,7 @@ export default function Booking() {
             setShowtime(selectedShowtime).then(() => {
               // Check auth only after layout has fully loaded
               const user = useAuthStore.getState().user;
-              if (!user) {
+              if (!user && !PORTFOLIO_DEMO) {
                 pushToast('Vui lòng đăng nhập để tiếp tục đặt vé', 'error');
                 sessionStorage.setItem('booking_redirect_auth', 'true');
                 setTimeout(() => navigate('/login', { state: { from: '/booking' } }), 1200);
@@ -424,13 +436,14 @@ export default function Booking() {
     };
   }, []);
 
+  const seatSelectionHint = step === 2 ? getSeatSelectionHint(ticketCount, selectedSeats.length) : '';
   const canNext = useMemo(() => {
     if (step === 1) return !!movie && !!showtime;
-    if (step === 2) return selectedSeats.length > 0;
+    if (step === 2) return !seatSelectionHint;
     if (step === 3) return true;
     if (step === 4) return !!payment;
     return false;
-  }, [step, movie, showtime, selectedSeats, payment]);
+  }, [step, movie, showtime, seatSelectionHint, payment]);
 
   const [activePaymentModal, setActivePaymentModal] = useState(null);
   const [currentInvoice, setCurrentInvoice] = useState(() => {
@@ -459,7 +472,7 @@ export default function Booking() {
 
   const processCheckout = async () => {
     const user = useAuthStore.getState().user;
-    if (!user) {
+    if (!user && !PORTFOLIO_DEMO) {
       pushToast("Vui lòng đăng nhập lại để thực hiện thanh toán!", "error");
       return;
     }
@@ -576,6 +589,11 @@ export default function Booking() {
     
     setStepLoading(false);
     
+    if (PORTFOLIO_DEMO) {
+      setStep('success');
+      return;
+    }
+
     // Now route depending on payment method
     if (payment === 'VNPAY') {
       isNavigatingToPayment.current = true;
@@ -613,7 +631,7 @@ export default function Booking() {
     // Require login before entering seat selection (step 1 → 2)
     if (step === 1) {
       const user = useAuthStore.getState().user;
-      if (!user) {
+      if (!user && !PORTFOLIO_DEMO) {
         pushToast('Vui lòng đăng nhập để tiếp tục đặt vé', 'error');
         sessionStorage.setItem('booking_redirect_auth', 'true');
         setTimeout(() => navigate('/login', { state: { from: '/booking' } }), 1200);
@@ -624,18 +642,13 @@ export default function Booking() {
     if (step === 2) {
       const { selectedSeats, ticketCount, layout, roomConfig, showtime, setOrphanSeatIds, startHoldTimer, initLayout } = useBookingStore.getState();
 
-      if (selectedSeats.length !== ticketCount) {
-        setValidationModal({
-          message: `Vui lòng chọn đủ ${ticketCount} ghế trước khi tiếp tục.`
-        });
-        return;
-      }
+      if (getSeatSelectionHint(ticketCount, selectedSeats.length)) return;
 
       const orphans = findOrphanSeats(selectedSeats, layout, roomConfig);
       if (orphans.length > 0) {
         setOrphanSeatIds(orphans);
         setValidationModal({
-          message: "Việc chọn vị trí ghế của bạn không được để trống 1 ghế ở bên trái, giữa hoặc bên phải trên cùng hàng ghế mà bạn vừa chọn."
+          message: 'Vị trí bạn chọn để lại một ghế trống trong cùng cụm. Hãy xem ghế được đánh dấu và chọn lại.'
         });
         return;
       }
@@ -819,7 +832,7 @@ export default function Booking() {
 
   return (
     <div className="min-h-screen" style={{ background: '#121212' }}>
-      <div className="max-w-7xl mx-auto px-4 pb-36 lg:pb-12">
+      <div className={`max-w-7xl mx-auto px-4 lg:pb-12 ${step === 2 ? 'pb-44' : 'pb-36'}`}>
         <StepIndicator step={step} />
 
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_288px] gap-5 mt-2">
@@ -835,11 +848,10 @@ export default function Booking() {
                     {/* Movie Poster */}
                     <div className="w-[64px] h-[92px] rounded-lg overflow-hidden bg-zinc-800 shrink-0 shadow-md">
                       {movie.posterUrl ? (
-                        <img
+                        <MoviePoster
                           src={movie.posterUrl}
                           alt={movie.title}
                           className="w-full h-full object-cover"
-                          onError={(e) => { e.target.style.display = 'none'; }}
                         />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center text-zinc-650 text-[10px]">N/A</div>
@@ -924,6 +936,7 @@ export default function Booking() {
               onBack={handleBack}
               onNext={handleNext}
               canNext={canNext}
+              seatSelectionHint={seatSelectionHint}
             />
           </div>
         </div>
@@ -1429,7 +1442,7 @@ export default function Booking() {
                   />
                   <label htmlFor="confirm-ticket-agree" className="text-[11px] text-text-sub3 leading-tight cursor-pointer select-none">
                     Tôi xác nhận các thông tin đặt vé đã chính xác.<br />
-                    Tôi đồng ý với các <span className="text-cta font-bold hover:underline">Điều khoản dịch vụ</span> và <span className="text-cta font-bold hover:underline">Chính sách bảo mật</span>.
+                    {PORTFOLIO_DEMO ? 'Đây là lượt đặt vé mô phỏng.' : <>Tôi đồng ý với các <span className="text-cta font-bold hover:underline">Điều khoản dịch vụ</span> và <span className="text-cta font-bold hover:underline">Chính sách bảo mật</span>.</>}
                   </label>
                 </div>
 
@@ -1442,7 +1455,7 @@ export default function Booking() {
                   disabled={!isConfirmTicketAgreed}
                   className="w-full py-3.5 rounded-2xl font-bold text-sm text-text-main transition-all shadow-md cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed bg-cta hover:bg-cta-light active:scale-[0.98] mt-1"
                 >
-                  Thanh Toán
+                  {PORTFOLIO_DEMO ? 'Xác nhận vé mẫu' : 'Thanh Toán'}
                 </button>
               </div>
             </div>

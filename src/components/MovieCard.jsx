@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { useTrailerStore } from '../store/trailerStore';
 import AgeRatingTag from './AgeRatingTag';
+import MoviePoster from './MoviePoster';
 import { preventOrphan } from '../utils/textUtils';
 
 export default function MovieCard({ movie }) {
@@ -27,7 +28,7 @@ export default function MovieCard({ movie }) {
     >
       {/* Poster Image Container */}
       <div className="relative aspect-[2/3] w-full rounded-lg bg-zinc-800 overflow-hidden">
-        <img
+        <MoviePoster
           src={movie.posterUrl}
           alt={movie.title}
           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"

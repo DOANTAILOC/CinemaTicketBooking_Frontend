@@ -2,9 +2,10 @@ import { useBookingStore } from '../../../store/bookingStore';
 import { COMBOS } from '../bookingConstants';
 import { fmtVND, formatTimer, groupSeatsByDisplay } from '../bookingUtils';
 import AgeRatingTag from '../../../components/AgeRatingTag';
+import MoviePoster from '../../../components/MoviePoster';
 import { preventOrphan } from '../../../utils/textUtils';
 
-export default function BookingSummary({ booking, step, onBack, onNext, canNext }) {
+export default function BookingSummary({ booking, step, onBack, onNext, canNext, seatSelectionHint }) {
   const { movie, showtime, date, seats, combos } = booking;
   const holdTimer = useBookingStore((state) => state.holdTimer);
   const storeProducts = useBookingStore((s) => s.products);
@@ -59,11 +60,10 @@ export default function BookingSummary({ booking, step, onBack, onNext, canNext 
                 <div className="flex gap-4 items-start text-left">
                   <div className="w-[84px] h-[120px] rounded-lg overflow-hidden bg-zinc-800 shrink-0">
                     {movie.posterUrl ? (
-                      <img
+                      <MoviePoster
                         src={movie.posterUrl}
                         alt={movie.title}
                         className="w-full h-full object-cover"
-                        onError={(e) => { e.target.style.display = 'none'; }}
                       />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center text-zinc-650 text-xs">N/A</div>
@@ -183,6 +183,11 @@ export default function BookingSummary({ booking, step, onBack, onNext, canNext 
         </div>
 
         {/* Row 5: Action Buttons */}
+        {step === 2 && (
+          <p id="seat-selection-hint-desktop" role="status" className={seatSelectionHint ? 'px-1 text-xs text-zinc-300' : 'sr-only'}>
+            {seatSelectionHint}
+          </p>
+        )}
         <div className="flex gap-3">
           <button
             onClick={onBack}
@@ -199,6 +204,7 @@ export default function BookingSummary({ booking, step, onBack, onNext, canNext 
           <button
             onClick={onNext}
             disabled={!canNext}
+            aria-describedby={seatSelectionHint ? 'seat-selection-hint-desktop' : undefined}
             className="flex-1 py-3 rounded-xl text-sm font-bold text-white transition-all cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed hover:opacity-90 text-center"
             style={{
               background: canNext ? '#CF0F47' : 'rgba(255,255,255,0.05)',
@@ -271,6 +277,11 @@ export default function BookingSummary({ booking, step, onBack, onNext, canNext 
         )}
 
         {/* Bottom row actions */}
+        {step === 2 && (
+          <p id="seat-selection-hint-mobile" role="status" className={seatSelectionHint ? 'text-xs text-zinc-300' : 'sr-only'}>
+            {seatSelectionHint}
+          </p>
+        )}
         <div className="flex items-center justify-between gap-4">
           <div className="text-left flex flex-col">
             <span className="text-zinc-500 text-[9px] uppercase font-black tracking-wider">Tổng cộng</span>
@@ -295,6 +306,7 @@ export default function BookingSummary({ booking, step, onBack, onNext, canNext 
             <button
               onClick={onNext}
               disabled={!canNext}
+              aria-describedby={seatSelectionHint ? 'seat-selection-hint-mobile' : undefined}
               className="px-5 py-2 rounded-xl text-xs font-black text-white transition-all cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed hover:opacity-90"
               style={{
                 background: canNext ? '#CF0F47' : 'rgba(255,255,255,0.05)',

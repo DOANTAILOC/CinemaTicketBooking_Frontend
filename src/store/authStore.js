@@ -1,8 +1,10 @@
 import { create } from 'zustand';
-import { USE_MOCK } from '../services/apiConfig';
+import { PORTFOLIO_DEMO, USE_MOCK } from '../services/apiConfig';
 
 // Helper to get initial state from localStorage safely
 const getInitialUser = () => {
+  if (PORTFOLIO_DEMO) return { id: 'demo', fullName: 'Khách demo', role: 'USER' };
+
   try {
     const saved = localStorage.getItem('user');
     if (saved) return JSON.parse(saved);

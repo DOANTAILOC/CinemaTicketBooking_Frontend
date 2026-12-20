@@ -3,6 +3,7 @@ import { USE_MOCK } from '../../../services/apiConfig';
 import { ALL_DATES, SHOWTIMES, VN_DAYS } from '../bookingConstants';
 import apiClient from '../../../services/apiClient';
 import AgeRatingTag from '../../../components/AgeRatingTag';
+import MoviePoster from '../../../components/MoviePoster';
 
 function BookingMovieCard({ movie, selected, onClick }) {
   return (
@@ -21,11 +22,10 @@ function BookingMovieCard({ movie, selected, onClick }) {
         }}
       >
         {movie.posterUrl ? (
-          <img
+          <MoviePoster
             src={movie.posterUrl}
             alt={movie.title}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-400"
-            onError={(e) => { e.target.style.display = 'none'; }}
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-zinc-700">

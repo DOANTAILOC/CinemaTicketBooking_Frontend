@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { Minus, Plus } from 'lucide-react';
 import { useBookingStore } from '../../../store/bookingStore';
 import { isSeatDisabledForCount, getBlockModesForTicketCount, findBestValidCandidateBlock, getActiveBlockSize } from '../bookingUtils';
+import { getSeatRow, hasAisleBeforeSeat } from '../seatLayout';
 import Toast from '../../../components/Toast';
 
 const CustomDropdown = memo(function CustomDropdown({ value, max, onChange }) {
@@ -525,29 +526,7 @@ export default function SeatSelection({ booking, setBooking, pushToast, toasts }
   }, [roomConfig]);
 
   const rowSeatsMap = useMemo(() => {
-    const map = {};
-    roomConfig.rows.forEach((row) => {
-      const rowLayout = roomConfig.layout[row];
-      if (!rowLayout) return;
-      const type = rowLayout.type || 'normal';
-      const isVIPRow = type === 'vip';
-      const cols = rowLayout.cols;
-      const sortedCols = [...cols].sort((a, b) => b - a);
-
-      const list = [];
-      sortedCols.forEach((c, idx) => {
-        const seatObj = layout[`${row}${c}`] || { id: `${row}${c}`, row, col: c, status: 'available' };
-        list.push(seatObj);
-        const nextCol = sortedCols[idx + 1];
-        const isColGap = nextCol !== undefined && Math.abs(c - nextCol) > 1;
-        const hasAisle = roomConfig.aisles.includes(c) || (roomConfig.centerAisle === c && !isVIPRow) || isColGap;
-        if (hasAisle) {
-          list.push({ id: `walkway-${row}-${c}`, row, col: `walkway-${c}`, type: 'walkway', status: 'available' });
-        }
-      });
-      map[row] = list;
-    });
-    return map;
+    return Object.fromEntries(roomConfig.rows.map((row) => [row, getSeatRow(roomConfig, layout, row)]));
   }, [roomConfig, layout]);
 
   // Block Hover Handler (Bo pass hover calculation on mobile touch screens)
@@ -746,7 +725,7 @@ export default function SeatSelection({ booking, setBooking, pushToast, toasts }
                               if (!rowLayout.cols.includes(col)) return <div key={col} style={{ width: `${28 * zoom}px`, height: `${28 * zoom}px` }} />;
                             }
 
-                            const showAisleBefore = roomConfig.aisles.includes(col) || (roomConfig.centerAisle === col && !isVIPRow);
+                            const showAisleBefore = hasAisleBeforeSeat(roomConfig, row, col);
 
                             return (
                               <div key={col} className="flex items-center">

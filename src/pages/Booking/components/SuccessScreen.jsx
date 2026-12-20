@@ -2,7 +2,8 @@ import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import confetti from 'canvas-confetti';
 import { useBookingStore } from '../../../store/bookingStore';
-import { COMBOS, SEAT_PRICE, PAYMENT_METHODS } from '../bookingConstants';
+import { COMBOS, SEAT_PRICE, DEMO_PAYMENT_METHOD, PAYMENT_METHODS } from '../bookingConstants';
+import { PORTFOLIO_DEMO } from '../../../services/apiConfig';
 import { Home, History } from 'lucide-react';
 
 /* ─────────────────────────────────────────
@@ -23,7 +24,7 @@ export default function SuccessScreen({ booking }) {
     : Array.isArray(selectedSeats) && selectedSeats.length > 0 ? selectedSeats
     : Array.isArray(storeSeats) && storeSeats.length > 0 ? storeSeats : [];
 
-  const pm = PAYMENT_METHODS.find((p) => p.id === payment);
+  const pm = PORTFOLIO_DEMO ? DEMO_PAYMENT_METHOD : PAYMENT_METHODS.find((p) => p.id === payment);
   const storeProducts = useBookingStore((s) => s.products);
   const fetchPaymentMethods = useBookingStore((s) => s.fetchPaymentMethods);
 
@@ -276,10 +277,10 @@ export default function SuccessScreen({ booking }) {
           </div>
 
           <h1 className="text-lg sm:text-xl font-bold text-white mb-1" style={{ fontFamily: 'var(--font-google-sans)' }}>
-            Thanh toán thành công!
+            {PORTFOLIO_DEMO ? 'Đã tạo vé mẫu!' : 'Thanh toán thành công!'}
           </h1>
           <p className="text-xs sm:text-sm text-[#8A8A8A] mb-3.5">
-            Hóa đơn đặt vé đã được lưu vào hệ thống.
+            {PORTFOLIO_DEMO ? 'Vé này chỉ dùng để xem thử luồng đặt vé.' : 'Hóa đơn đặt vé đã được lưu vào hệ thống.'}
           </p>
 
           {/* ── BẢNG THÔNG TIN HÓA ĐƠN (BORDER ONLY) ── */}
