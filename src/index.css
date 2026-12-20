@@ -1,13 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
-
 @import "tailwindcss";
-
-@font-face {
-  font-family: 'Google Sans Flex';
-  src: url('/fonts/Google_Sans_Flex/GoogleSansFlex-VariableFont_GRAD,ROND,opsz,slnt,wdth,wght.ttf') format('truetype');
-  font-weight: 100 1000;
-  font-style: normal;
-}
 
 @theme {
   /* Colors */
@@ -22,27 +13,30 @@
   --color-select: #0EA1CF;
   --color-success: #0ECF67;
 
-  /* Font Families */
-  --font-sans: "Google Sans Flex", "Inter", sans-serif;
-  --font-google-sans: "Google Sans Flex", "Inter", sans-serif;
+  /* Font Families: Be Vietnam Pro (headings) + Inter (UI/body/numbers) */
+  --font-display: "Be Vietnam Pro", "Inter", system-ui, sans-serif;
+  --font-sans: "Inter", "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+  --font-google-sans: "Inter", "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
 }
 
 /* Custom Typography Utilities based on Font Specs */
 @utility text-heading1 {
-  font-family: var(--font-google-sans);
+  font-family: var(--font-display);
   font-weight: 500;
   font-size: 20px;
   line-height: 1.25;
+  letter-spacing: -0.02em;
   @media (min-width: 768px) {
     font-size: 32px;
   }
 }
 
 @utility text-heading2 {
-  font-family: var(--font-google-sans);
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: 16px;
   line-height: 1.3;
+  letter-spacing: -0.015em;
   @media (min-width: 768px) {
     font-size: 24px;
     line-height: 1.25;
@@ -50,7 +44,7 @@
 }
 
 @utility text-subtitle {
-  font-family: var(--font-google-sans);
+  font-family: var(--font-display);
   font-weight: 500;
   font-size: 14px;
   line-height: 1.4;
@@ -61,7 +55,7 @@
 }
 
 @utility text-label-custom {
-  font-family: var(--font-google-sans);
+  font-family: var(--font-sans);
   font-weight: 500;
   font-size: 13px;
   line-height: 1.4;
@@ -71,7 +65,7 @@
 }
 
 @utility text-body1 {
-  font-family: var(--font-google-sans);
+  font-family: var(--font-sans);
   font-size: 14px;
   line-height: 1.5;
   @media (min-width: 768px) {
@@ -80,7 +74,7 @@
 }
 
 @utility text-body2 {
-  font-family: var(--font-google-sans);
+  font-family: var(--font-sans);
   font-size: 13px;
   line-height: 1.5;
   @media (min-width: 768px) {
@@ -89,7 +83,7 @@
 }
 
 @utility text-body3 {
-  font-family: var(--font-google-sans);
+  font-family: var(--font-sans);
   font-size: 11px;
   line-height: 1.6;
   @media (min-width: 768px) {
@@ -103,10 +97,19 @@ body,
 #root {
   background-color: var(--color-bg-dark);
   color: var(--color-text-main);
-  font-family: var(--font-google-sans);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   margin: 0;
   padding: 0;
   min-height: 100vh;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
 }
 
 button,
