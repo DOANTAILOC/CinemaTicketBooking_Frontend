@@ -112,9 +112,6 @@ export default function Register() {
         login(user, token);
         const from = location.state?.from || '/';
         const bookingState = location.state?.bookingState;
-        if (from === '/booking') {
-          sessionStorage.setItem('booking_redirect_auth', 'true');
-        }
         navigate(from, { state: bookingState });
       } catch (error) {
         console.error('Register error:', error);

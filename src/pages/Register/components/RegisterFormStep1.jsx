@@ -174,9 +174,6 @@ export default function RegisterFormStep1({ formData, errors, handleChange, hand
           authLogin(user, token);
           const from = locationState?.from || '/';
           const bookingState = locationState?.bookingState;
-          if (from === '/booking') {
-            sessionStorage.setItem('booking_redirect_auth', 'true');
-          }
           navigate(from, { state: bookingState, replace: true });
         }}
         onError={(msg) => {

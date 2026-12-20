@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import { useState, useEffect, useLayoutEffect, useMemo, useCallback, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { getNowShowing } from '../../services/movieService';
 import { useBookingStore } from '../../store/bookingStore';
@@ -32,7 +32,12 @@ function getSeatSelectionHint(ticketCount, selectedCount) {
   return '';
 }
 
-export default function Booking() {
+export default function BookingRoute() {
+  const location = useLocation();
+  return <Booking key={location.state?.paymentReturnKey ?? location.key} />;
+}
+
+function Booking() {
   const {
     step,
     setStep,
@@ -103,7 +108,7 @@ export default function Booking() {
     setTimeout(() => setToasts((prev) => prev.filter((t) => t.id !== id)), 3500);
   }, []);
 
-  const hasInitializedRef = useRef(false);
+  const isMountedRef = useRef(false);
   // Track whether the hold-timer session is already active (prevents reset on step 3→4 transition)
   const holdTimerStartedRef = useRef(false);
   // Flag set during VNPay failure restoration to prevent currentInvoice cascade-reset
@@ -113,29 +118,19 @@ export default function Booking() {
   // Track whether user is currently navigating to payment gateway (e.g. VNPay)
   const isNavigatingToPayment = useRef(false);
 
-  const [completedBooking, setCompletedBooking] = useState(() => {
-    try {
-      const saved = sessionStorage.getItem('completed_booking');
-      return saved ? JSON.parse(saved) : null;
-    } catch (e) {
-      return null;
-    }
-  });
+  const [completedBooking, setCompletedBooking] = useState(null);
 
   const [showTicketConfirmModal, setShowTicketConfirmModal] = useState(false);
   const [isConfirmTicketAgreed, setIsConfirmTicketAgreed] = useState(false);
 
   useEffect(() => {
-    if (step === 1) {
-      setCompletedBooking(null);
-      sessionStorage.removeItem('completed_booking');
-    }
-  }, [step]);
+    if (location.state?.paymentReturnKey && isRestoringVnpayRef.current) return;
 
-  useEffect(() => {
-    if (hasInitializedRef.current) return;
+    let cancelled = false;
+    let loginTimer;
 
     getNowShowing().then((data) => {
+      if (cancelled) return;
       setMovies(data);
       if (preMovieId) {
         const found = data.find((m) => m.id === Number(preMovieId));
@@ -161,8 +156,8 @@ export default function Booking() {
             selectedDate = ALL_DATES[0];
           }
 
-          let selectedShowtime = null;
-          if (location.state?.showtime) {
+          let selectedShowtime = location.state?.selectedShowtime ?? null;
+          if (!selectedShowtime && location.state?.showtime) {
             if (USE_MOCK) {
               const matchedShowtime = SHOWTIMES.find((st) => st.id === location.state.showtimeId) ??
                 SHOWTIMES.find((st) => st.start === location.state.showtime);
@@ -205,14 +200,13 @@ export default function Booking() {
           setMovie(found);
           setDate(selectedDate);
           if (selectedShowtime) {
-            hasInitializedRef.current = true;
             setShowtime(selectedShowtime).then(() => {
+              if (cancelled || !isMountedRef.current) return;
               // Check auth only after layout has fully loaded
               const user = useAuthStore.getState().user;
               if (!user && !PORTFOLIO_DEMO) {
                 pushToast('Vui lòng đăng nhập để tiếp tục đặt vé', 'error');
-                sessionStorage.setItem('booking_redirect_auth', 'true');
-                setTimeout(() => navigate('/login', { state: { from: '/booking' } }), 1200);
+                loginTimer = setTimeout(() => navigate('/login', { state: { from: '/booking', bookingState: location.state } }), 1200);
               } else {
                 setStep(2);
               }
@@ -223,7 +217,11 @@ export default function Booking() {
         }
       }
     });
-  }, [preMovieId, location.state, setMovie, setDate, setShowtime, setStep, navigate]);
+    return () => {
+      cancelled = true;
+      clearTimeout(loginTimer);
+    };
+  }, [preMovieId, location.state, setMovie, setDate, setShowtime, setStep, navigate, pushToast]);
 
   const [showTimeoutModal, setShowTimeoutModal] = useState(false);
 
@@ -271,7 +269,9 @@ export default function Booking() {
     const isFailure = vnpStatus === 'failure' || (responseCode && responseCode !== '00');
     const rawInvoiceId = invoiceIdParam || txnRef;
     
-    if (rawInvoiceId && (isSuccess || isFailure)) {
+    if (rawInvoiceId && (isSuccess || isFailure) && !isRestoringVnpayRef.current) {
+      isRestoringVnpayRef.current = true;
+      const finishReturn = () => navigate('/booking', { replace: true, state: { paymentReturnKey: location.key } });
       if (isSuccess) {
         const savedBookingStr = localStorage.getItem('pending_vnpay_booking');
         if (savedBookingStr) {
@@ -288,16 +288,13 @@ export default function Booking() {
                   console.error("Failed to update invoice status:", error);
                 }
               }
+              if (!isMountedRef.current) return;
               
               // Restore state to store with Date object parsing
               const restoredDate = savedBooking.date ? {
                 ...savedBooking.date,
                 dateObj: savedBooking.date.dateObj ? new Date(savedBooking.date.dateObj) : null
               } : null;
-
-              setMovie(savedBooking.movie);
-              setDate(restoredDate);
-              setShowtime(savedBooking.showtime);
 
               const invId = savedBooking.invoiceId || `INV${invoiceId}`;
               const invAmount = savedBooking.amount;
@@ -317,25 +314,26 @@ export default function Booking() {
                 total: invAmount,
               };
               setCompletedBooking(restoredBooking);
-              sessionStorage.setItem('completed_booking', JSON.stringify(restoredBooking));
 
               useBookingStore.setState({
+                movie: savedBooking.movie,
+                date: restoredDate,
+                showtime: savedBooking.showtime,
                 selectedSeats: savedBooking.selectedSeats,
                 combos: savedBooking.combos,
                 payment: 'VNPAY',
                 step: 'success'
               });
               
-              sessionStorage.setItem('payment_redirect', 'true');
               localStorage.removeItem('pending_vnpay_booking');
               setStepLoading(false);
-              navigate('/booking', { replace: true });
+              finishReturn();
             };
             finalize();
           } catch (e) {
             console.error("Error parsing saved booking state", e);
             pushToast("Lỗi đồng bộ dữ liệu thanh toán!", "error");
-            navigate('/booking', { replace: true });
+            finishReturn();
           }
         }
       } else {
@@ -363,60 +361,40 @@ export default function Booking() {
           step: 'failure'
         });
 
-        sessionStorage.setItem('payment_redirect', 'true');
         localStorage.removeItem('pending_vnpay_booking');
-        navigate('/booking', { replace: true });
+        finishReturn();
       }
     }
-  }, [location.search, navigate, pushToast, setMovie, setDate, setShowtime]);
+  }, [location.key, location.search, navigate, pushToast]);
 
-  // Reset store when leaving booking page (unmounting), except when redirecting to auth or payment return
-  useEffect(() => {
+  // Each booking route entry owns its own draft and checkout result.
+  useLayoutEffect(() => {
+    isMountedRef.current = true;
+    resetStore();
+    sessionStorage.removeItem('current_booking_invoice');
+    sessionStorage.removeItem('completed_booking');
+
     return () => {
-      const isRedirecting = sessionStorage.getItem('booking_redirect_auth');
-      const isPaymentRedirecting = sessionStorage.getItem('payment_redirect');
-      const isPendingVnpay = !!localStorage.getItem('pending_vnpay_booking');
-
-      if (isRedirecting === 'true') {
-        sessionStorage.removeItem('booking_redirect_auth');
-      } else if (isPaymentRedirecting === 'true') {
-        sessionStorage.removeItem('payment_redirect');
-      } else {
-        // If no invoice was created yet and not navigating to VNPay, release HELD seats back to AVAILABLE on the BE
-        if (!currentInvoiceRef.current?.id && !isNavigatingToPayment.current && !isPendingVnpay && !USE_MOCK) {
-          const state = useBookingStore.getState();
-          const user = useAuthStore.getState().user;
-          if (state.selectedSeats.length > 0 && state.showtime && user) {
-            apiClient.post(`/showtime-seats/showtimes/${state.showtime.id}/release`, {
-              seatIds: state.selectedSeats.map(s => s.dbId),
-              userId: user.id
-            }).catch(err => console.error('[Unmount] Failed to release seats:', err));
-          }
-        }
-        if (!isNavigatingToPayment.current && !isPendingVnpay) {
-          sessionStorage.removeItem('current_booking_invoice');
-          resetStore();
+      isMountedRef.current = false;
+      if (!currentInvoiceRef.current?.id && !isNavigatingToPayment.current && !USE_MOCK) {
+        const state = useBookingStore.getState();
+        const user = useAuthStore.getState().user;
+        if (state.selectedSeats.length > 0 && state.showtime && user) {
+          apiClient.post(`/showtime-seats/showtimes/${state.showtime.id}/release`, {
+            seatIds: state.selectedSeats.map(s => s.dbId).filter(Boolean),
+            userId: user.id
+          }).catch(err => console.error('[Unmount] Failed to release seats:', err));
         }
       }
+      sessionStorage.removeItem('current_booking_invoice');
+      resetStore();
     };
   }, [resetStore]);
-
-  // Auto transition to step 2 if returning from auth redirect with movie & showtime selected
-  useEffect(() => {
-    const isRedirecting = sessionStorage.getItem('booking_redirect_auth');
-    if (isRedirecting === 'true') {
-      sessionStorage.removeItem('booking_redirect_auth');
-      if (movie && showtime) {
-        setStep(2);
-      }
-    }
-  }, [movie, showtime, setStep]);
 
   // Mobile pagehide & beforeunload handler to guarantee seat release on mobile swipe back or tab close
   useEffect(() => {
     const handlePageHide = () => {
-      const isPendingVnpay = !!localStorage.getItem('pending_vnpay_booking');
-      if (!isNavigatingToPayment.current && !isPendingVnpay && !currentInvoiceRef.current?.id && !USE_MOCK) {
+      if (!isNavigatingToPayment.current && !currentInvoiceRef.current?.id && !USE_MOCK) {
         const state = useBookingStore.getState();
         const user = useAuthStore.getState().user;
         if (state.selectedSeats.length > 0 && state.showtime && user) {
@@ -447,14 +425,7 @@ export default function Booking() {
   }, [step, movie, showtime, seatSelectionHint, payment]);
 
   const [activePaymentModal, setActivePaymentModal] = useState(null);
-  const [currentInvoice, setCurrentInvoice] = useState(() => {
-    try {
-      const saved = sessionStorage.getItem('current_booking_invoice');
-      return saved ? JSON.parse(saved) : null;
-    } catch (e) {
-      return null;
-    }
-  });
+  const [currentInvoice, setCurrentInvoice] = useState(null);
   const [cardInfo, setCardInfo] = useState({ number: '', name: '', date: '', cvv: '' });
   const [otpInput, setOtpInput] = useState('');
   const [cardErrors, setCardErrors] = useState({});
@@ -529,12 +500,14 @@ export default function Booking() {
           
           console.log(">>> [processCheckout] Calling checkout API with:", checkoutPayload);
           const invoiceRes = await apiClient.post('/invoices/checkout', checkoutPayload);
+          if (!isMountedRef.current) return;
           const invoiceData = invoiceRes?.data || invoiceRes;
           
           invoiceId = invoiceData.invoiceId ?? invoiceData.id; // BE trả về invoiceId (InvoiceResponseDto)
           finalAmount = Number(invoiceData.totalAmount);
           if (!invoiceId) throw new Error('BE không trả về invoiceId hợp lệ: ' + JSON.stringify(invoiceData));
         } catch (err) {
+          if (!isMountedRef.current) return;
           console.error("Checkout failed:", err);
           let errMsg = "Đặt vé thất bại! Vui lòng kiểm tra lại.";
           if (err.response?.data) {
@@ -583,7 +556,6 @@ export default function Booking() {
       };
 
       setCompletedBooking(snapshotBooking);
-      sessionStorage.setItem('completed_booking', JSON.stringify(snapshotBooking));
     } else {
       console.log(">>> [processCheckout] Invoice already exists, reusing: ", invoiceId);
     }
@@ -616,6 +588,7 @@ export default function Booking() {
         amount: finalAmount,
         returnUrl
       });
+      if (!isMountedRef.current) return;
       window.location.href = vnpayUrl;
     } else if (payment === 'MOMO') {
       setActivePaymentModal('MOMO_QR');
@@ -634,8 +607,10 @@ export default function Booking() {
       const user = useAuthStore.getState().user;
       if (!user && !PORTFOLIO_DEMO) {
         pushToast('Vui lòng đăng nhập để tiếp tục đặt vé', 'error');
-        sessionStorage.setItem('booking_redirect_auth', 'true');
-        setTimeout(() => navigate('/login', { state: { from: '/booking' } }), 1200);
+        navigate('/login', { state: {
+          from: '/booking',
+          bookingState: { movieId: movie?.id, dateKey: date?.key, date: date?.dateLabel, dayLabel: date?.dayLabel, selectedShowtime: showtime },
+        } });
         return;
       }
     }
@@ -688,12 +663,15 @@ export default function Booking() {
             seatIds: dbIds,
             userId: currentUserId
           });
+          if (!isMountedRef.current) return;
         } catch (error) {
+          if (!isMountedRef.current) return;
           console.error('[HoldStep2] Failed to hold seats on BE:', error);
           const rawMsg = error.response?.data || error.message || '';
 
           // Cập nhật lại sơ đồ ghế mới nhất từ Backend
           await initLayout();
+          if (!isMountedRef.current) return;
 
           // Lấy layout mới vừa cập nhật từ DB store
           const latestLayout = useBookingStore.getState().layout;
@@ -756,10 +734,12 @@ export default function Booking() {
             console.warn('[ReleaseStep3] Seat release response handled:', err?.response?.data || err.message);
           }
         }
+        if (!isMountedRef.current) return;
         clearHoldTimer();
         setCombos({});
         useBookingStore.setState({ selectedSeats: [] });
         await initLayout();
+        if (!isMountedRef.current) return;
         setStepLoading(false);
       }
       setStep(step - 1);
@@ -790,13 +770,14 @@ export default function Booking() {
   }, [showtime, selectedSeats, resetStore, navigate]);
 
   const setBookingCompat = useCallback((fn) => {
-    const dummy = fn({ movie, date, showtime, combos, payment });
-    if (dummy.movie !== movie) setMovie(dummy.movie);
-    if (dummy.date !== date) setDate(dummy.date);
-    if (dummy.showtime !== showtime) setShowtime(dummy.showtime);
-    if (dummy.combos !== combos) setCombos(dummy.combos);
-    if (dummy.payment !== payment) setPayment(dummy.payment);
-  }, [movie, date, showtime, combos, payment, setMovie, setDate, setShowtime, setCombos, setPayment]);
+    const { movie, date, showtime, combos, payment } = useBookingStore.getState();
+    const next = fn({ movie, date, showtime, combos, payment });
+    if (next.movie !== movie) setMovie(next.movie);
+    if (next.date !== date) setDate(next.date);
+    if (next.showtime !== showtime) setShowtime(next.showtime);
+    if (next.combos !== combos) setCombos(next.combos);
+    if (next.payment !== payment) setPayment(next.payment);
+  }, [setMovie, setDate, setShowtime, setCombos, setPayment]);
 
   if (step === 'success') {
     const bookingToRender = completedBooking || {

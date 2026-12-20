@@ -324,6 +324,7 @@ export const useBookingStore = create((set, get) => ({
   // Khởi tạo sơ đồ ghế
   initLayout: async () => {
     const { showtime, date } = get();
+    const stillCurrent = () => get().showtime === showtime && get().date === date;
     const room = showtime?.room || 'Phòng 1';
     const config = ROOM_CONFIGS[room] || ROOM_CONFIGS['Phòng 1'];
     
@@ -348,6 +349,7 @@ export const useBookingStore = create((set, get) => ({
             return [];
           })
         ]);
+        if (!stillCurrent()) return;
 
         const dbSeats = seatsRes?.data || seatsRes || [];
         const dbShowtimeSeats = showtimeSeatsRes?.data || showtimeSeatsRes || [];
@@ -532,6 +534,7 @@ export const useBookingStore = create((set, get) => ({
       }
     }
 
+    if (!stillCurrent()) return;
     const mockHeldSeats = new Set(config.heldSeats);
     const mockSoldSeats = new Set(config.soldSeats);
 
@@ -1026,7 +1029,9 @@ export const useBookingStore = create((set, get) => ({
       combos: {},
       payment: null,
       layout: {},
+      roomConfig: ROOM_CONFIGS['Phòng 1'],
       selectedSeats: [],
+      orphanSeatIds: [],
       holdTimer: 300,
       ticketCount: 0,
       audienceSelection: { 'Người lớn': 0, 'U22': 0, 'Trẻ nhỏ': 0 },

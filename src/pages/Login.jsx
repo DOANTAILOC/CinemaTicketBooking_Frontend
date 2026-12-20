@@ -20,10 +20,10 @@ export default function Login() {
       } else {
         const from = location.state?.from;
         const target = (from && !from.startsWith('/admin')) ? from : '/';
-        navigate(target, { replace: true });
+        navigate(target, { state: location.state?.bookingState, replace: true });
       }
     }
-  }, [currentUser, location.pathname, navigate]);
+  }, [currentUser, location.pathname, location.state, navigate]);
 
   // Form State
   const [formData, setFormData] = useState({
@@ -269,9 +269,6 @@ export default function Login() {
         }
 
         const bookingState = location.state?.bookingState;
-        if (target === '/booking') {
-          sessionStorage.setItem('booking_redirect_auth', 'true');
-        }
         navigate(target, { state: bookingState, replace: true });
       } catch (error) {
         console.error('Login error:', error);
@@ -434,9 +431,6 @@ export default function Login() {
                   authLogin(user, token);
                   const from = location.state?.from || '/';
                   const bookingState = location.state?.bookingState;
-                  if (from === '/booking') {
-                    sessionStorage.setItem('booking_redirect_auth', 'true');
-                  }
                   navigate(from, { state: bookingState, replace: true });
                 }}
                 onError={(msg) => {

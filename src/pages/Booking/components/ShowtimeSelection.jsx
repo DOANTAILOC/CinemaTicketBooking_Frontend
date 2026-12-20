@@ -115,17 +115,17 @@ export default function ShowtimeSelection({ booking, setBooking, movies, dateWin
 
     if (USE_MOCK) {
       setAvailableDates(ALL_DATES);
-      if (!booking.showtime) {
-        setBooking((b) => ({ ...b, date: ALL_DATES[0], showtime: null }));
-      }
+      setBooking((b) => b.date ? b : { ...b, date: ALL_DATES[0] });
       return;
     }
 
+    let cancelled = false;
     apiClient.get('/showtimes/filter', {
       params: {
         movieId: booking.movie.id,
       },
     }).then((res) => {
+      if (cancelled) return;
       const data = Array.isArray(res) ? res : (res?.data || []);
       if (data.length === 0) {
         setAvailableDates([]);
@@ -176,9 +176,7 @@ export default function ShowtimeSelection({ booking, setBooking, movies, dateWin
 
       if (filtered.length > 0) {
         setAvailableDates(filtered);
-        if (!booking.showtime) {
-          setBooking((b) => ({ ...b, date: filtered[0], showtime: null }));
-        }
+        setBooking((b) => b.date ? b : { ...b, date: filtered[0] });
       } else {
         setAvailableDates([]);
         if (!booking.showtime) {
@@ -186,12 +184,12 @@ export default function ShowtimeSelection({ booking, setBooking, movies, dateWin
         }
       }
     }).catch((err) => {
+      if (cancelled) return;
       console.error('Failed to filter available dates in Booking:', err);
       setAvailableDates(ALL_DATES);
-      if (!booking.showtime) {
-        setBooking((b) => ({ ...b, date: ALL_DATES[0], showtime: null }));
-      }
+      setBooking((b) => b.date ? b : { ...b, date: ALL_DATES[0] });
     });
+    return () => { cancelled = true; };
   }, [booking.movie]);
 
   // Load showtimes for selected date and movie
@@ -206,12 +204,15 @@ export default function ShowtimeSelection({ booking, setBooking, movies, dateWin
       return;
     }
 
+    let cancelled = false;
+    setDynamicShowtimes([]);
     apiClient.get('/showtimes/filter', {
       params: {
         movieId: booking.movie.id,
         date: booking.date.key,
       },
     }).then(async (res) => {
+      if (cancelled) return;
       const data = Array.isArray(res) ? res : (res?.data || []);
       const mappedPromises = data.filter((st) => st && st.startTime).map(async (st) => {
         const timeStr = st.startTime.slice(0, 5);
@@ -258,13 +259,16 @@ export default function ShowtimeSelection({ booking, setBooking, movies, dateWin
       });
 
       const mapped = await Promise.all(mappedPromises);
+      if (cancelled) return;
       // Sort showtimes chronologically
       mapped.sort((a, b) => a.start.localeCompare(b.start));
       setDynamicShowtimes(mapped);
     }).catch((err) => {
+      if (cancelled) return;
       console.error('Failed to fetch filtered showtimes:', err);
       setDynamicShowtimes([]);
     });
+    return () => { cancelled = true; };
   }, [booking.movie, booking.date]);
 
   const visibleDates = availableDates.slice(dateWindowStart, dateWindowStart + 5);
@@ -563,7 +567,6 @@ export default function ShowtimeSelection({ booking, setBooking, movies, dateWin
                           key={st.id}
                           id={`showtime-${st.id}`}
                           showtime={st}
-                          formatLabel={`${st.format} · ${st.lang}`}
                           selected={booking.showtime?.id === st.id}
                           onSelect={() => setBooking((b) => ({ ...b, showtime: st }))}
                         />

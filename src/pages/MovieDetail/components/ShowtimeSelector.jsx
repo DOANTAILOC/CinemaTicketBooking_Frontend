@@ -63,7 +63,6 @@ export default function ShowtimeSelector({
                       <ShowtimeCard
                         key={st.id || `${st.start}-${st.room}`}
                         showtime={st}
-                        formatLabel={format.name}
                         onSelect={() => handleShowtimeClick(format.name, st.start, st.id, st.room)}
                       />
                     ))}
