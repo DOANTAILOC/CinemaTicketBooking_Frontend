@@ -1,3 +1,5 @@
+import ShowtimeCard from '../../../components/ShowtimeCard';
+
 export default function ShowtimeSelector({
   movie,
   dates,
@@ -57,33 +59,14 @@ export default function ShowtimeSelector({
 
                   {/* Times List Grid Right */}
                   <div className="flex flex-wrap gap-2 flex-grow md:justify-end">
-                    {format.times.map((st) => {
-                      const low = st.available <= 20;
-                      return (
-                        <button
-                          key={st.id || st.start}
-                          onClick={() => handleShowtimeClick(format.name, st.start, st.id, st.room)}
-                          className="flex flex-col items-center justify-between rounded-xl border border-white/10 bg-zinc-900/60 hover:bg-[#0EA1CF] hover:border-[#0EA1CF] hover:shadow-lg hover:shadow-[#0EA1CF]/25 transition-all duration-200 cursor-pointer hover:-translate-y-0.5 text-center overflow-hidden group w-[96px] h-[74px] shrink-0"
-                        >
-                          {/* Hours */}
-                          <div className="flex-1 flex flex-col justify-center items-center pt-2">
-                            <span className="font-extrabold text-sm tracking-tight text-white group-hover:text-white transition-colors leading-none">
-                              {st.start}
-                            </span>
-                            <span className="text-[10px] font-medium text-zinc-400 group-hover:text-white/80 transition-colors mt-1">
-                              ~ {st.end}
-                            </span>
-                          </div>
-
-                          {/* Available Seats Bar */}
-                          <div className="w-full py-1.5 flex items-center justify-center border-t border-white/6 bg-black/30 group-hover:bg-black/15 group-hover:border-white/15 transition-colors">
-                            <span className={`text-[10px] font-semibold tracking-tight text-center leading-none block w-full transition-colors ${low ? 'text-amber-400 group-hover:text-white' : 'text-zinc-400 group-hover:text-white'}`}>
-                              {st.available}/{st.total || 408}
-                            </span>
-                          </div>
-                        </button>
-                      );
-                    })}
+                    {format.times.map((st) => (
+                      <ShowtimeCard
+                        key={st.id || `${st.start}-${st.room}`}
+                        showtime={st}
+                        formatLabel={format.name}
+                        onSelect={() => handleShowtimeClick(format.name, st.start, st.id, st.room)}
+                      />
+                    ))}
                   </div>
                 </div>
               ))

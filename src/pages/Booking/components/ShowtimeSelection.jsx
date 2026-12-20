@@ -4,6 +4,7 @@ import { ALL_DATES, SHOWTIMES, VN_DAYS } from '../bookingConstants';
 import apiClient from '../../../services/apiClient';
 import AgeRatingTag from '../../../components/AgeRatingTag';
 import MoviePoster from '../../../components/MoviePoster';
+import ShowtimeCard from '../../../components/ShowtimeCard';
 
 function BookingMovieCard({ movie, selected, onClick }) {
   return (
@@ -233,13 +234,11 @@ export default function ShowtimeSelection({ booking, setBooking, movies, dateWin
         const is3D = typeLower.includes('3d');
         const format = isImax ? 'IMAX' : (is3D ? '3D' : '2D');
 
-        let available = 80;
-        let total = 100;
+        let available = null;
         try {
           const seatRes = await apiClient.get(`/showtime-seats/showtimes/${st.id}`);
-          const seatData = Array.isArray(seatRes) ? seatRes : (seatRes?.data || []);
-          if (seatData.length > 0) {
-            total = seatData.length;
+          const seatData = Array.isArray(seatRes) ? seatRes : seatRes?.data;
+          if (Array.isArray(seatData) && seatData.length > 0) {
             available = seatData.filter((s) => (s.status || '').toUpperCase() === 'AVAILABLE').length;
           }
         } catch (e) {
@@ -253,7 +252,6 @@ export default function ShowtimeSelection({ booking, setBooking, movies, dateWin
           start: timeStr,
           end: `${endH}:${endM}`,
           available,
-          total,
           room: st.hallName || 'Phòng chiếu',
           hallId: st.hallId,
         };
@@ -560,45 +558,16 @@ export default function ShowtimeSelection({ booking, setBooking, movies, dateWin
                     </div>
 
                     <div className="flex flex-wrap gap-2.5">
-                      {slots.map((st) => {
-                        const sel = booking.showtime?.id === st.id;
-                        const low = st.available <= 20;
-                        return (
-                          <button
-                            key={st.id}
-                            id={`showtime-${st.id}`}
-                            onClick={() => setBooking((b) => ({ ...b, showtime: st }))}
-                            className={`flex flex-col items-center justify-between rounded-xl border transition-all duration-200 cursor-pointer hover:-translate-y-0.5 text-center overflow-hidden w-[96px] h-[74px] shrink-0 ${
-                              sel
-                                ? 'bg-[#0EA1CF] border-[#0EA1CF] shadow-lg shadow-[#0EA1CF]/30 scale-[1.02]'
-                                : 'bg-zinc-900/60 border-white/10 hover:border-[#0EA1CF]/60 hover:bg-zinc-800/80'
-                            }`}
-                          >
-                            <div className="flex-1 flex flex-col justify-center items-center pt-2">
-                              <span className="font-extrabold text-sm tracking-tight text-white leading-none">
-                                {st.start}
-                              </span>
-                              <span className={`text-[10px] font-medium mt-1 ${sel ? 'text-white/80' : 'text-zinc-400'}`}>
-                                ~ {st.end}
-                              </span>
-                            </div>
-
-                            <div className={`w-full py-1.5 flex items-center justify-center border-t ${
-                              sel
-                                ? 'bg-black/20 border-white/20'
-                                : 'bg-black/30 border-white/6'
-                            }`}>
-                              <span className={`text-[10px] font-semibold tracking-tight text-center leading-none block w-full ${
-                                sel
-                                  ? 'text-white'
-                                  : (low ? 'text-amber-400' : 'text-zinc-400')
-                              }`}>
-                                {st.available}/{st.total || 408}
-                              </span>
-                            </div>
-                          </button>
-                        );
-                      })}
+                      {slots.map((st) => (
+                        <ShowtimeCard
+                          key={st.id}
+                          id={`showtime-${st.id}`}
+                          showtime={st}
+                          formatLabel={`${st.format} · ${st.lang}`}
+                          selected={booking.showtime?.id === st.id}
+                          onSelect={() => setBooking((b) => ({ ...b, showtime: st }))}
+                        />
+                      ))}
                     </div>
                   </div>
                 );

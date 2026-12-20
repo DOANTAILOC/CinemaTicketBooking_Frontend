@@ -674,6 +674,57 @@ export default function SeatSelection({ booking, setBooking, pushToast, toasts }
             </div>
           </div>
 
+          {/* Seat legend stays visible above the horizontally scrolling map */}
+          <div role="group" aria-label="Chú giải sơ đồ ghế" className="mb-4 w-[calc(100%-2rem)] max-w-4xl rounded-xl border border-white/10 px-3 py-2.5">
+            <div className="grid grid-cols-2 min-[480px]:grid-cols-3 lg:flex lg:flex-wrap lg:items-center lg:justify-center gap-x-5 gap-y-2.5 select-none">
+              {/* 1. Thường */}
+              <div className="flex items-center gap-2">
+                <div className="w-4 h-4 rounded bg-[#16141D] border border-[#443850] shrink-0" />
+                <span className="text-zinc-300 font-medium text-[11px] sm:text-xs">Thường</span>
+              </div>
+
+              {/* 2. VIP */}
+              <div className="flex items-center gap-2">
+                <div className="w-4 h-4 rounded bg-[#241A12] border border-[#F59E0B] shrink-0" />
+                <span className="text-zinc-300 font-medium text-[11px] sm:text-xs">VIP</span>
+              </div>
+
+              {/* 3. Couple */}
+              <div className="flex items-center gap-2">
+                <div className="w-4 h-4 rounded bg-[#26121F] border border-[#EC4899] shrink-0" />
+                <span className="text-zinc-300 font-medium text-[11px] sm:text-xs">Ghế đôi</span>
+              </div>
+
+              {/* 4. Đang chọn */}
+              <div className="flex items-center gap-2">
+                <div className="w-4 h-4 rounded bg-[#0EA1CF] border border-[#0EA1CF] shadow-[0_0_8px_rgba(14,161,207,0.5)] shrink-0" />
+                <span className="text-sky-400 font-bold text-[11px] sm:text-xs">Đang chọn</span>
+              </div>
+
+              {/* 5. Đang giữ tạm */}
+              <div className="flex items-center gap-2">
+                <div className="w-4 h-4 rounded bg-purple-950 border border-purple-500/80 shadow-[0_0_6px_rgba(168,85,247,0.4)] shrink-0" />
+                <span className="text-purple-300 font-bold text-[11px] sm:text-xs">Đang giữ tạm</span>
+              </div>
+
+              {/* 6. Đã bán */}
+              <div className="flex items-center gap-2">
+                <div className="w-4 h-4 rounded bg-[#1E1E24] border border-zinc-700 flex items-center justify-center text-zinc-500 shrink-0">
+                  <svg className="w-2.5 h-2.5" fill="currentColor" viewBox="0 0 24 24">
+                    <path fillRule="evenodd" d="M12 1.5a5.25 5.25 0 00-5.25 5.25v3a3 3 0 00-3 3v6.75a3 3 0 003 3h10.5a3 3 0 003-3v-6.75a3 3 0 00-3-3v-3c0-2.9-2.35-5.25-5.25-5.25zm3.75 8.25v-3a3.75 3.75 0 10-7.5 0v3h7.5z" clipRule="evenodd" />
+                  </svg>
+                </div>
+                <span className="text-zinc-400 font-medium text-[11px] sm:text-xs">Đã bán</span>
+              </div>
+
+              {/* 7. Không được chọn */}
+              <div className="flex items-center gap-2 col-span-2 min-[480px]:col-span-1">
+                <div className="w-4 h-4 rounded bg-transparent border border-dashed border-zinc-500/70 shrink-0" />
+                <span className="text-zinc-400 font-medium text-[11px] sm:text-xs">Không được chọn</span>
+              </div>
+            </div>
+          </div>
+
           {/* Swipe gesture tip for mobile */}
           <div className="md:hidden flex items-center justify-center gap-1.5 text-zinc-500 text-[10px] font-bold mb-4 animate-pulse select-none">
             <span>↔ Vuốt ngang để xem thêm / Nhấp +/- để thu phóng</span>
@@ -774,56 +825,6 @@ export default function SeatSelection({ booking, setBooking, pushToast, toasts }
             </div>
           </div>
 
-          {/* Clean Seamless Seat Legend */}
-          <div className="w-full px-4 max-w-4xl mx-auto mt-4 pt-2">
-            <div className="grid grid-cols-2 min-[480px]:grid-cols-3 lg:flex lg:flex-wrap lg:items-center lg:justify-center gap-x-5 gap-y-2.5 select-none">
-              {/* 1. Thường */}
-              <div className="flex items-center gap-2">
-                <div className="w-4 h-4 rounded bg-[#16141D] border border-[#443850] shrink-0" />
-                <span className="text-zinc-300 font-medium text-[11px] sm:text-xs">Thường</span>
-              </div>
-
-              {/* 2. VIP */}
-              <div className="flex items-center gap-2">
-                <div className="w-4 h-4 rounded bg-[#241A12] border border-[#F59E0B] shrink-0" />
-                <span className="text-zinc-300 font-medium text-[11px] sm:text-xs">VIP</span>
-              </div>
-
-              {/* 3. Couple */}
-              <div className="flex items-center gap-2">
-                <div className="w-4 h-4 rounded bg-[#26121F] border border-[#EC4899] shrink-0" />
-                <span className="text-zinc-300 font-medium text-[11px] sm:text-xs">Couple</span>
-              </div>
-
-              {/* 4. Đang chọn */}
-              <div className="flex items-center gap-2">
-                <div className="w-4 h-4 rounded bg-[#0EA1CF] border border-[#0EA1CF] shadow-[0_0_8px_rgba(14,161,207,0.5)] shrink-0" />
-                <span className="text-sky-400 font-bold text-[11px] sm:text-xs">Đang chọn</span>
-              </div>
-
-              {/* 5. Đang giữ tạm */}
-              <div className="flex items-center gap-2">
-                <div className="w-4 h-4 rounded bg-purple-950 border border-purple-500/80 shadow-[0_0_6px_rgba(168,85,247,0.4)] shrink-0" />
-                <span className="text-purple-300 font-bold text-[11px] sm:text-xs">Đang giữ tạm</span>
-              </div>
-
-              {/* 6. Đã bán */}
-              <div className="flex items-center gap-2">
-                <div className="w-4 h-4 rounded bg-[#1E1E24] border border-zinc-700 flex items-center justify-center text-zinc-500 shrink-0">
-                  <svg className="w-2.5 h-2.5" fill="currentColor" viewBox="0 0 24 24">
-                    <path fillRule="evenodd" d="M12 1.5a5.25 5.25 0 00-5.25 5.25v3a3 3 0 00-3 3v6.75a3 3 0 003 3h10.5a3 3 0 003-3v-6.75a3 3 0 00-3-3v-3c0-2.9-2.35-5.25-5.25-5.25zm3.75 8.25v-3a3.75 3.75 0 10-7.5 0v3h7.5z" clipRule="evenodd" />
-                  </svg>
-                </div>
-                <span className="text-zinc-400 font-medium text-[11px] sm:text-xs">Đã bán</span>
-              </div>
-
-              {/* 7. Không được chọn */}
-              <div className="flex items-center gap-2 col-span-2 min-[480px]:col-span-1">
-                <div className="w-4 h-4 rounded bg-transparent border border-dashed border-zinc-500/70 shrink-0" />
-                <span className="text-zinc-400 font-medium text-[11px] sm:text-xs">Không được chọn</span>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
       <Toast toasts={toasts} position="bottom-center" />

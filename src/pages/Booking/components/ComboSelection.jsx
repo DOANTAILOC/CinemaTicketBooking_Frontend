@@ -43,7 +43,7 @@ export default function ComboSelection({ booking, setBooking }) {
       <div className="px-5 py-4 border-b border-white/6 flex items-center justify-between">
         <div className="text-left">
           <h2 className="text-white font-bold text-sm">Combo (tuỳ chọn)</h2>
-          <p className="text-zinc-500 text-xs mt-0.5">Thêm bắp rang và nước ngọt để hoàn thiện trải nghiệm</p>
+          <p className="text-zinc-400 text-xs mt-0.5">Thêm bắp nước hoặc bỏ qua để đến bước thanh toán.</p>
         </div>
         {loading && (
           <div className="w-4 h-4 rounded-full border-2 border-zinc-700 border-t-[#CF0F47] animate-spin shrink-0" />

@@ -22,12 +22,13 @@ export default function BookingSummary({ booking, step, onBack, onNext, canNext,
     return s + (c ? c.price * qty : 0);
   }, 0);
   const subtotal = seatTotal + comboTotal;
+  const hasCombos = Object.values(combos).some((quantity) => quantity > 0);
   const vat = subtotal * 0.08;
   const total = subtotal + vat;
 
   const nextLabel =
     step === 4 ? 'Thanh toán' :
-      step === 3 ? 'Đến thanh toán' :
+      step === 3 ? (hasCombos ? 'Đến thanh toán' : 'Bỏ qua combo') :
         step === 2 ? 'Chọn combo' : 'Chọn ghế';
 
   const getFullDayLabel = (dateObj) => {
@@ -106,7 +107,7 @@ export default function BookingSummary({ booking, step, onBack, onNext, canNext,
                 )}
 
                 {/* Seats breakdown & Combos */}
-                {(displayGroups.length > 0 || Object.values(combos).some((v) => v > 0)) && (
+                {(displayGroups.length > 0 || hasCombos) && (
                   <div className="border-t border-zinc-800/80 mt-1 max-h-[180px] overflow-y-auto">
                     {/* Seat groups — no dividers between them */}
                     {displayGroups.length > 0 && (
@@ -124,12 +125,12 @@ export default function BookingSummary({ booking, step, onBack, onNext, canNext,
                     )}
 
                     {/* Dashed divider only when both seats and combos exist */}
-                    {displayGroups.length > 0 && Object.values(combos).some((v) => v > 0) && (
+                    {displayGroups.length > 0 && hasCombos && (
                       <div className="border-t border-dashed border-zinc-700/60" />
                     )}
 
                     {/* Combos — no dividers between them */}
-                    {Object.values(combos).some((v) => v > 0) && (
+                    {hasCombos && (
                       <div className="pt-2.5 pb-0.5 flex flex-col gap-2">
                         {Object.entries(combos).filter(([, qty]) => qty > 0).map(([id, qty]) => {
                           const c = resolvedProducts.find((x) => x.id === id);

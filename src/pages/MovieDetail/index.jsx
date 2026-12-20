@@ -16,6 +16,7 @@ import ReviewForm from './components/ReviewForm';
 import { useAuthStore } from '../../store/authStore';
 import FilmReelLoader from '../../components/FilmReelLoader';
 import ScrollReveal from '../../components/ScrollReveal';
+import { SHOWTIMES } from '../Booking/bookingConstants';
 
 const renderStars = (ratingCount, sizeClass = "w-4 h-4") => {
   return (
@@ -163,13 +164,12 @@ export default function MovieDetail() {
         data.map(async (st) => {
           try {
             const seatRes = await apiClient.get(`/showtime-seats/showtimes/${st.id}`);
-            const seatData = Array.isArray(seatRes) ? seatRes : (seatRes?.data || []);
-            if (seatData.length > 0) {
+            const seatData = Array.isArray(seatRes) ? seatRes : seatRes?.data;
+            if (Array.isArray(seatData) && seatData.length > 0) {
               const availableCount = seatData.filter((s) => (s.status || '').toUpperCase() === 'AVAILABLE').length;
               return {
                 ...st,
                 availableCount,
-                totalCount: seatData.length
               };
             }
           } catch (e) {
@@ -177,8 +177,7 @@ export default function MovieDetail() {
           }
           return {
             ...st,
-            availableCount: 80,
-            totalCount: 100
+            availableCount: null,
           };
         })
       );
@@ -360,57 +359,12 @@ export default function MovieDetail() {
     );
   }
 
-  // Showtime mock logic depending on status
-  const mockFormats = movie.status === 'coming-soon' ? [] : [
-    {
-      name: '2D Lồng Tiếng',
-      price: '80.000đ',
-      times: ['09:00', '11:15', '13:45', '16:00', '18:30', '20:45'].map((t, idx) => {
-        const [h, m] = t.split(':').map(Number);
-        const endH = String((h + 2) % 24).padStart(2, '0');
-        const endM = String(m).padStart(2, '0');
-        return {
-          id: `st-mock-lt-${idx}`,
-          start: t,
-          end: `${endH}:${endM}`,
-          available: 80 - idx * 5,
-          room: 'Phòng 1'
-        };
-      })
-    },
-    {
-      name: '2D Phụ Đề',
-      price: '85.000đ',
-      times: ['10:00', '12:30', '15:00', '17:30', '20:00', '22:15'].map((t, idx) => {
-        const [h, m] = t.split(':').map(Number);
-        const endH = String((h + 2) % 24).padStart(2, '0');
-        const endM = String(m).padStart(2, '0');
-        return {
-          id: `st-mock-pd-${idx}`,
-          start: t,
-          end: `${endH}:${endM}`,
-          available: 90 - idx * 6,
-          room: 'Phòng 1'
-        };
-      })
-    },
-    {
-      name: 'IMAX Phụ Đề',
-      price: '140.000đ',
-      times: ['13:00', '19:00', '21:30'].map((t, idx) => {
-        const [h, m] = t.split(':').map(Number);
-        const endH = String((h + 2) % 24).padStart(2, '0');
-        const endM = String(m).padStart(2, '0');
-        return {
-          id: `st-mock-im-${idx}`,
-          start: t,
-          end: `${endH}:${endM}`,
-          available: 60 - idx * 10,
-          room: 'Phòng IMAX'
-        };
-      })
-    }
-  ];
+  const mockFormats = Object.values(SHOWTIMES.reduce((formats, showtime) => {
+    const name = `${showtime.format} ${showtime.lang}`;
+    formats[name] ??= { name, times: [] };
+    formats[name].times.push(showtime);
+    return formats;
+  }, {}));
 
   // Group showtimes by format name
   const formatsToDisplay = USE_MOCK ? mockFormats : (() => {
@@ -453,8 +407,7 @@ export default function MovieDetail() {
           id: st.id,
           start: timeStr,
           end: `${endH}:${endM}`,
-          available: st.availableCount ?? 80,
-          total: st.totalCount ?? 100,
+          available: st.availableCount,
           room: st.hallName
         });
       }

@@ -164,7 +164,8 @@ export default function Booking() {
           let selectedShowtime = null;
           if (location.state?.showtime) {
             if (USE_MOCK) {
-              const matchedShowtime = SHOWTIMES.find((st) => st.start === location.state.showtime);
+              const matchedShowtime = SHOWTIMES.find((st) => st.id === location.state.showtimeId) ??
+                SHOWTIMES.find((st) => st.start === location.state.showtime);
               if (matchedShowtime) {
                 selectedShowtime = matchedShowtime;
               }
