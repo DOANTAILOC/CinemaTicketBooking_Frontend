@@ -1,8 +1,10 @@
 import { useState, useRef, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Bot, X, Send, Sparkles, RefreshCw, Trash2 } from 'lucide-react';
 import { sendChatMessage, clearChatHistory } from '../services/chatbotService';
 
 export default function AIChatbotWidget() {
+  const location = useLocation();
   const [isOpen, setIsOpen] = useState(false);
   const [inputMsg, setInputMsg] = useState('');
   const [conversationId, setConversationId] = useState(() => 'conv_' + Math.random().toString(36).substring(2, 10));
@@ -83,10 +85,15 @@ export default function AIChatbotWidget() {
     ]);
   };
 
+  // Ẩn Chatbot ở trang đặt vé (chú ý: phải đặt sau TẤT CẢ React Hooks)
+  if (location.pathname.startsWith('/booking')) {
+    return null;
+  }
+
   return (
     <>
       {/* ── FLOATING TOGGLE BUTTON (BOTTOM RIGHT) ── */}
-      <div className="fixed bottom-6 right-6 z-[9990] flex items-center gap-2 select-none">
+      <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-[9990] flex items-center gap-2 select-none">
         {!isOpen && (
           <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-zinc-900/90 border border-white/10 text-xs text-zinc-300 shadow-xl backdrop-blur-md animate-fade-in">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
@@ -96,7 +103,7 @@ export default function AIChatbotWidget() {
 
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className="relative w-13 h-13 rounded-full bg-gradient-to-tr from-[#CF0F47] to-[#005bab] text-white flex items-center justify-center shadow-2xl shadow-rose-950/60 hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer border border-white/20 group"
+          className="relative w-12 h-12 sm:w-13 sm:h-13 rounded-full bg-gradient-to-tr from-[#CF0F47] to-[#005bab] text-white flex items-center justify-center shadow-2xl shadow-rose-950/60 hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer border border-white/20 group"
           aria-label="Mở AI Assistant"
         >
           <div className="absolute inset-0 rounded-full bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -113,7 +120,12 @@ export default function AIChatbotWidget() {
 
       {/* ── CHATBOT POPUP WINDOW ── */}
       {isOpen && (
-        <div className="fixed bottom-22 right-6 z-[9999] w-[360px] sm:w-[400px] max-w-[calc(100vw-2rem)] h-[520px] max-h-[calc(100vh-7rem)] rounded-2xl bg-[#141417] border border-white/12 shadow-2xl flex flex-col overflow-hidden animate-scale-up font-sans select-none">
+        <div className="
+          fixed z-[9999] flex flex-col overflow-hidden animate-scale-up font-sans select-none
+          bg-[#141417] border border-white/12 shadow-2xl
+          inset-x-0 bottom-0 rounded-t-2xl h-[85vh]
+          sm:inset-auto sm:bottom-24 sm:right-6 sm:rounded-2xl sm:w-[400px] sm:h-[520px] sm:max-h-[calc(100vh-7rem)]
+        ">
           {/* Header */}
           <div className="px-4 py-3 bg-gradient-to-r from-zinc-900 via-[#1a1420] to-zinc-900 border-b border-white/8 flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2.5">

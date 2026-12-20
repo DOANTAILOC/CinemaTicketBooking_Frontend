@@ -42,7 +42,8 @@ export const createHall = async (hallData) => {
       name: hallData.name,
       width: Number(hallData.width),
       height: Number(hallData.height),
-      hallTypeId: Number(hallData.hallTypeId)
+      hallTypeId: Number(hallData.hallTypeId),
+      status: hallData.status || 'ON'
     });
     return res?.data || res;
   } catch (error) {
@@ -54,7 +55,7 @@ export const createHall = async (hallData) => {
 /**
  * Cập nhật thông tin phòng chiếu
  * @param {number|string} id
- * @param {Object} hallData - { name, width, height, hallTypeId }
+ * @param {Object} hallData - { name, width, height, hallTypeId, status }
  */
 export const updateHall = async (id, hallData) => {
   try {
@@ -62,7 +63,8 @@ export const updateHall = async (id, hallData) => {
       name: hallData.name,
       width: Number(hallData.width),
       height: Number(hallData.height),
-      hallTypeId: Number(hallData.hallTypeId)
+      hallTypeId: Number(hallData.hallTypeId),
+      status: hallData.status
     });
     return res?.data || res;
   } catch (error) {

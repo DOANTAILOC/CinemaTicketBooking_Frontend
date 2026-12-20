@@ -92,7 +92,7 @@ export default function BookingSummary({ booking, step, onBack, onNext, canNext 
                 {/* Row 2: Cinema - Room */}
                 {showtime ? (
                   <div className="text-zinc-300 text-sm font-semibold mb-1 text-left">
-                    Galaxy Cinema - <span className="text-white uppercase">{showtime.room || 'RAP 3'}</span>
+                    SO MOVING Cinema - <span className="text-white uppercase">{showtime.room || 'RAP 3'}</span>
                   </div>
                 ) : (
                   <div className="text-zinc-550 text-sm italic mb-1 text-left">Chưa chọn suất chiếu</div>

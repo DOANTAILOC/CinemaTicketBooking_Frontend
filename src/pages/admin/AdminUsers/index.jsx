@@ -8,6 +8,25 @@ const isUserActive = (status) => {
   return s === 'ACTIVE' || s === 'ON' || s === 'ENABLE' || s === '1' || s === 'TRUE';
 };
 
+const resolveRole = (u) => {
+  // Backend may return role as a string field OR as a roles[] array
+  if (u.role) return String(u.role).toUpperCase();
+  if (Array.isArray(u.roles) && u.roles.length > 0) {
+    // roles may be strings like "ROLE_ADMIN" or objects like { name: "ROLE_ADMIN" }
+    const first = u.roles[0];
+    return String(typeof first === 'object' ? (first.name || first.authority || '') : first).toUpperCase();
+  }
+  return 'USER';
+};
+
+const isAdmin = (u) => {
+  const r = resolveRole(u);
+  return r === 'ROLE_ADMIN' || r === 'ADMIN';
+};
+
+const getDisplayName = (u) =>
+  u.fullName || u.name || u.username || u.email?.split('@')[0] || '?';
+
 function StatusBadge({ status }) {
   const active = isUserActive(status);
   return active
@@ -15,9 +34,8 @@ function StatusBadge({ status }) {
     : <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded border bg-rose-500/10 text-rose-400 border-rose-500/20"><Lock className="w-3 h-3" />Đã khóa</span>;
 }
 
-function RoleBadge({ role }) {
-  const isAdmin = role === 'ROLE_ADMIN' || role === 'ADMIN';
-  return isAdmin
+function RoleBadge({ user }) {
+  return isAdmin(user)
     ? <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded border bg-purple-500/10 text-purple-400 border-purple-500/20"><Shield className="w-3 h-3" />ADMIN</span>
     : <span className="text-[11px] font-medium text-zinc-500 border border-white/8 bg-white/3 px-2 py-0.5 rounded">USER</span>;
 }
@@ -56,14 +74,14 @@ export default function AdminUsers() {
   const filteredUsers = useMemo(() => {
     const q = searchQuery.toLowerCase();
     return users.filter(u => {
+      const name = getDisplayName(u).toLowerCase();
       const matchSearch = !q
-        || (u.name || '').toLowerCase().includes(q)
+        || name.includes(q)
         || (u.email || '').toLowerCase().includes(q)
         || (u.phoneNumber || '').includes(q);
-      const role = u.role || '';
       const matchRole = roleFilter === 'ALL'
-        || (roleFilter === 'ADMIN' && (role === 'ROLE_ADMIN' || role === 'ADMIN'))
-        || (roleFilter === 'USER' && (role === 'ROLE_USER' || role === 'USER'));
+        || (roleFilter === 'ADMIN' && isAdmin(u))
+        || (roleFilter === 'USER' && !isAdmin(u));
       return matchSearch && matchRole;
     });
   }, [users, searchQuery, roleFilter]);
@@ -80,10 +98,11 @@ export default function AdminUsers() {
 
   const stats = useMemo(() => ({
     total: users.length,
-    admins: users.filter(u => u.role === 'ROLE_ADMIN' || u.role === 'ADMIN').length,
-    customers: users.filter(u => u.role !== 'ROLE_ADMIN' && u.role !== 'ADMIN').length,
+    admins: users.filter(isAdmin).length,
+    customers: users.filter(u => !isAdmin(u)).length,
     blocked: users.filter(u => !isUserActive(u.status)).length,
   }), [users]);
+
 
   return (
     <div className="p-6 md:p-8 space-y-6 max-w-7xl mx-auto">
@@ -181,10 +200,10 @@ export default function AdminUsers() {
                       <div className="flex items-center gap-3">
                         <div className="w-8 h-8 rounded-full flex items-center justify-center font-bold text-white text-xs uppercase shrink-0"
                           style={{ background: 'linear-gradient(135deg, #CF0F47 0%, #8B0B30 100%)' }}>
-                          {(u.name || '?').charAt(0)}
+                          {getDisplayName(u).charAt(0).toUpperCase()}
                         </div>
                         <div>
-                          <p className="text-white text-xs font-semibold">{u.name}</p>
+                          <p className="text-white text-xs font-semibold">{getDisplayName(u)}</p>
                           <p className="text-zinc-500 text-[11px]">{u.email}</p>
                         </div>
                       </div>
@@ -193,7 +212,7 @@ export default function AdminUsers() {
                     <td className="px-6 py-4 text-xs text-zinc-400">{u.doB || '—'}</td>
                     <td className="px-6 py-4 text-xs font-bold text-amber-400">{u.point ?? 0}</td>
                     <td className="px-6 py-4 text-xs text-zinc-500">{u.registerBy || 'Email'}</td>
-                    <td className="px-6 py-4"><RoleBadge role={u.role} /></td>
+                    <td className="px-6 py-4"><RoleBadge user={u} /></td>
                     <td className="px-6 py-4"><StatusBadge status={u.status} /></td>
                     <td className="px-6 py-4 text-right">
                       <button

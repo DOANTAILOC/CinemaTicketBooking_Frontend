@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import MovieCard from '../components/MovieCard';
 import { getNowShowing } from '../services/movieService';
@@ -8,6 +8,12 @@ import { Info, Images, ArrowLeft, Sparkles } from 'lucide-react';
 import SectionHeading from '../components/SectionHeading';
 import BackButton from '../components/BackButton';
 import ScrollReveal from '../components/ScrollReveal';
+
+import { Swiper, SwiperSlide } from 'swiper/react';
+import { Autoplay, Navigation, Pagination } from 'swiper/modules';
+import 'swiper/css';
+import 'swiper/css/navigation';
+import 'swiper/css/pagination';
 
 const ROOMS_DATA = {
   '2d': {
@@ -311,18 +317,47 @@ export default function HallDetail() {
   }, [id]);
 
   const defaultRoom = ROOMS_DATA[id] || ROOMS_DATA['2d'];
+
+  const roomImages = useMemo(() => {
+    let list = realHallType?.images || defaultRoom?.images || [];
+    if (typeof list === 'string') {
+      try {
+        const parsed = JSON.parse(list);
+        if (Array.isArray(parsed) && parsed.length > 0) list = parsed;
+        else if (list.trim().startsWith('http')) list = [list.trim()];
+      } catch {
+        if (list.trim().startsWith('http')) list = [list.trim()];
+      }
+    }
+    if (Array.isArray(list) && list.length > 0) {
+      const validUrls = list.filter(img => typeof img === 'string' && img.trim().length > 0);
+      if (validUrls.length > 0) return validUrls;
+    }
+    return defaultRoom?.images || [
+      'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?q=80&w=800&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?q=80&w=800&auto=format&fit=crop'
+    ];
+  }, [realHallType, defaultRoom]);
+
   const currentRoom = realHallType ? {
-    name: realHallType.name || defaultRoom.name,
+    name: realHallType.name || defaultRoom?.name || 'Phòng chiếu',
     roomNumber: `LOẠI PHÒNG #${realHallType.id}`,
-    tagline: realHallType.convenience || defaultRoom.tagline,
-    description: realHallType.description || defaultRoom.description,
-    images: (Array.isArray(realHallType.images) && realHallType.images.length > 0) ? realHallType.images : defaultRoom.images,
+    tagline: realHallType.convenience || defaultRoom?.tagline || '',
+    description: realHallType.description || defaultRoom?.description || 'Đang cập nhật mô tả...',
+    images: roomImages,
     features: [
       { label: 'Phong cách', value: realHallType.style || 'Tiêu chuẩn' },
       { label: 'Tiện ích & Âm thanh', value: realHallType.convenience || 'Đang cập nhật' }
     ],
-    seats: defaultRoom.seats
-  } : defaultRoom;
+    seats: defaultRoom?.seats || ['standard']
+  } : (defaultRoom || {
+    name: 'Phòng chiếu',
+    roomNumber: 'LOẠI PHÒNG',
+    tagline: '',
+    description: 'Đang cập nhật...',
+    images: roomImages,
+    seats: ['standard']
+  });
 
   const roomTypeName = realHallType?.name || (
     id === '2d' ? '2D' :
@@ -368,8 +403,6 @@ export default function HallDetail() {
 
   const filteredMovies = getFilteredMovies();
 
-
-
   return (
     <div className="bg-bg-dark text-text-main min-h-screen pt-8 pb-20">
       {/* Back button */}
@@ -377,81 +410,77 @@ export default function HallDetail() {
         <BackButton label="Quay lại" to="/hall" />
       </section>
 
-      {/* Room Details Block */}
+      {/* Room Details Block - Single Column Layout */}
       <section className="max-w-7xl mx-auto px-4 mb-16">
         <ScrollReveal direction="up">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start mb-16">
-            {/* Left Column: Image Gallery */}
-            <div className="lg:col-span-7 space-y-4">
-              {/* Main Image View */}
-              <div className="relative overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950 aspect-[16/10] shadow-[0_0_25px_rgba(0,0,0,0.5)]">
-                <img
-                  src={currentRoom.images[activeImageIndex] || currentRoom.images[0]}
-                  alt={currentRoom.name}
-                  className="w-full h-full object-cover z-10 transition-all duration-300"
-                />
-
-                <div className="absolute inset-0 bg-gradient-to-t from-bg-dark/80 via-transparent to-transparent opacity-50 z-10 pointer-events-none"></div>
-
-                {/* Image index badge */}
-                <span className="absolute top-4 right-4 bg-black/60 backdrop-blur-md text-[11px] text-text-sub1 px-2.5 py-1 rounded-full border border-zinc-700/60 flex items-center gap-1.5 z-20">
-                  <Images className="w-3.5 h-3.5 text-text-sub3" />
-                  {activeImageIndex + 1} / {currentRoom.images.length}
-                </span>
-              </div>
-
-              {/* Thumbnails Row (Clean Hover & Layout) */}
-              <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-none">
-                {currentRoom.images.map((img, idx) => {
-                  const isActive = activeImageIndex === idx;
-                  return (
-                    <button
-                      key={idx}
-                      onClick={() => setActiveImageIndex(idx)}
-                      className={`relative w-24 sm:w-28 aspect-[16/10] rounded-xl overflow-hidden cursor-pointer shrink-0 transition-all duration-200 border-2 ${
-                        isActive
-                          ? 'border-white ring-2 ring-white/20 opacity-100 shadow-md scale-[1.02]'
-                          : 'border-zinc-800 opacity-50 hover:opacity-100 hover:border-zinc-500'
-                      }`}
-                    >
+          <div className="flex flex-col gap-8 mb-16">
+            {/* TOP SECTION: Auto-Sliding Image Swiper */}
+            <div className="w-full relative">
+              {roomImages.length > 0 ? (
+                <Swiper
+                  key={roomImages.length}
+                  modules={[Autoplay, Pagination]}
+                  autoplay={{
+                    delay: 3500,
+                    disableOnInteraction: false
+                  }}
+                  loop={roomImages.length > 1}
+                  pagination={roomImages.length > 1 ? { clickable: true } : false}
+                  className="w-full aspect-[16/9] max-h-[520px] rounded-3xl overflow-hidden shadow-[0_10px_35px_rgba(0,0,0,0.6)] border border-zinc-800 hero-swiper"
+                >
+                  {roomImages.map((img, idx) => (
+                    <SwiperSlide key={idx} className="relative w-full h-full bg-zinc-950">
                       <img
                         src={img}
-                        alt={`${currentRoom.name} thumbnail ${idx + 1}`}
-                        className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
+                        alt={`${currentRoom.name} - ảnh ${idx + 1}`}
+                        className="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
+                        onError={(e) => {
+                          e.target.src = 'https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?q=80&w=800&auto=format&fit=crop';
+                        }}
                       />
-                    </button>
-                  );
-                })}
-              </div>
+                      <div className="absolute inset-0 bg-gradient-to-t from-bg-dark/80 via-transparent to-transparent opacity-60 pointer-events-none"></div>
+
+                      {/* Image index badge */}
+                      <span className="absolute top-4 right-4 bg-black/70 backdrop-blur-md text-xs font-semibold text-text-sub1 px-3 py-1.5 rounded-full border border-zinc-700/60 flex items-center gap-2 z-20 shadow-lg">
+                        <Images className="w-4 h-4 text-cta" />
+                        {idx + 1} / {roomImages.length}
+                      </span>
+                    </SwiperSlide>
+                  ))}
+                </Swiper>
+              ) : (
+                <div className="w-full aspect-[16/9] max-h-[520px] rounded-3xl overflow-hidden shadow-[0_10px_35px_rgba(0,0,0,0.6)] border border-zinc-800 bg-zinc-950 flex items-center justify-center text-zinc-500 text-sm">
+                  Chưa có hình ảnh phòng chiếu
+                </div>
+              )}
             </div>
 
-            {/* Right Column: Room Details */}
-            <div className="lg:col-span-5 text-left space-y-6">
-              <div>
-                <span className="inline-block px-2.5 py-1 rounded bg-zinc-900 border border-zinc-800 text-zinc-400 text-[11px] font-bold uppercase tracking-wider mb-3">
-                  {currentRoom.roomNumber}
-                </span>
-                <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-wide leading-tight">
+            {/* BOTTOM SECTION: Room Details Content */}
+            <div className="w-full text-left space-y-6">
+              <div className="border-b border-zinc-800/80 pb-6">
+                <h2 className="text-2xl sm:text-4xl font-extrabold text-white tracking-wide leading-tight">
                   Phòng chiếu <span className="text-cta">{roomTypeName}</span>
                 </h2>
               </div>
 
-              {/* Mô tả */}
+              {/* Mô tả chi tiết */}
               <div className="space-y-2">
-                <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-wider">
-                  Mô tả
+                <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-wider flex items-center gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-cta"></span>
+                  Mô tả phòng chiếu
                 </h3>
-                <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed">
+                <p className="text-sm sm:text-base text-zinc-300 leading-relaxed pl-3.5 border-l-2 border-zinc-800 whitespace-pre-line">
                   {currentRoom.description}
                 </p>
               </div>
 
-              {/* Tiện ích */}
+              {/* Tiện ích & Trang thiết bị */}
               <div className="border-t border-zinc-800/80 pt-6 space-y-2">
-                <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-wider">
-                  Tiện ích
+                <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-wider flex items-center gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
+                  Tiện ích & Âm thanh công nghệ
                 </h3>
-                <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed">
+                <p className="text-sm sm:text-base text-zinc-300 leading-relaxed pl-3.5 border-l-2 border-indigo-500/40 whitespace-pre-line">
                   {realHallType?.convenience || currentRoom.tagline || 'Đang cập nhật'}
                 </p>
               </div>
@@ -484,7 +513,7 @@ export default function HallDetail() {
               Hiện tại không có lịch chiếu suất phim nào tại phòng chiếu này. Vui lòng quay lại sau hoặc chọn phòng chiếu khác.
             </div>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 max-w-6xl mx-auto justify-center">
+            <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
               {filteredMovies.map((movie, idx) => (
                 <ScrollReveal key={movie.id} delay={(idx % 4) * 60} direction="up">
                   <MovieCard movie={movie} />

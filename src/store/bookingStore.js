@@ -508,7 +508,22 @@ export const useBookingStore = create((set, get) => ({
             ...restoredSelectedSeats
           ];
           
-          set({ layout: newLayout, selectedSeats: validSelectedSeats, roomConfig });
+          let currentTicketCount = get().ticketCount;
+          let currentAudience = { ...get().audienceSelection };
+
+          if (validSelectedSeats.length > 0 && currentTicketCount < validSelectedSeats.length) {
+            const diff = validSelectedSeats.length - currentTicketCount;
+            currentTicketCount = validSelectedSeats.length;
+            currentAudience['Người lớn'] = (currentAudience['Người lớn'] || 0) + diff;
+          }
+
+          set({
+            layout: newLayout,
+            selectedSeats: validSelectedSeats,
+            roomConfig,
+            ticketCount: currentTicketCount,
+            audienceSelection: currentAudience
+          });
           return;
         }
       } catch (error) {

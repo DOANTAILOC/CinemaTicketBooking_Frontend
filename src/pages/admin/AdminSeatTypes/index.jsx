@@ -3,6 +3,7 @@ import { Search, Plus, Edit2, CheckCircle, XCircle, Sofa, X, Upload } from 'luci
 import apiClient from '../../../services/apiClient';
 import { uploadSeatTypeImage } from '../../../services/mediaService';
 import Toast from '../../../components/Toast';
+import ExpandableTextarea from '../../../components/ExpandableTextarea';
 
 function AdminCard({ children, className = '' }) {
   return (
@@ -301,8 +302,9 @@ export default function AdminSeatTypes() {
 
               <div>
                 <label className="block text-[11px] font-bold text-zinc-400 uppercase mb-1">Mô tả</label>
-                <textarea
-                  rows="2"
+                <ExpandableTextarea
+                  label="Mô tả loại ghế"
+                  rows={2}
                   value={form.description}
                   onChange={e => setForm({ ...form, description: e.target.value })}
                   className="w-full text-sm text-white rounded-xl px-3 py-2.5 focus:outline-none resize-none"

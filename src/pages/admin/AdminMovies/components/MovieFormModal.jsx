@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import GenreChip from './GenreChip';
 import { uploadMoviePoster } from '../../../../services/mediaService';
+import ExpandableTextarea from '../../../../components/ExpandableTextarea';
 
 const GENRES = [
   'Hành động', 'Phiêu lưu', 'Hài hước', 'Kinh dị', 'Lãng mạng', 'Giả tưởng',
@@ -170,11 +171,11 @@ export default function MovieFormModal({ open, onClose, onSave, initial }) {
             {errors.title && <p className="text-red-400 text-xs mt-1">{errors.title}</p>}
           </div>
 
-          {/* Mô tả */}
           <div>
             <label className={labelClass}>Mô tả</label>
-            <textarea
+            <ExpandableTextarea
               id="field-description"
+              label="Mô tả phim"
               rows={3}
               className={inputClass + ' resize-none'}
               placeholder="Nội dung tóm tắt phim..."

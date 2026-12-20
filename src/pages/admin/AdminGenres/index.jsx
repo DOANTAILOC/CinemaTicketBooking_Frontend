@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo, useCallback } from 'react';
 import { Search, Plus, Edit2, Trash2, Tag, X, Save } from 'lucide-react';
 import apiClient from '../../../services/apiClient';
 import Toast from '../../../components/Toast';
+import ExpandableTextarea from '../../../components/ExpandableTextarea';
 
 function AdminCard({ children, className = '' }) {
   return (
@@ -225,7 +226,8 @@ export default function AdminGenres() {
               </div>
               <div>
                 <label className="block text-[11px] font-bold text-zinc-400 uppercase mb-1">Mô tả thể loại</label>
-                <textarea
+                <ExpandableTextarea
+                  label="Mô tả thể loại"
                   rows={3}
                   value={form.description}
                   onChange={e => setForm(p => ({ ...p, description: e.target.value }))}

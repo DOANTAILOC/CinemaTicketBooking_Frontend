@@ -6,8 +6,24 @@ import GoogleLoginButton from '../components/GoogleLoginButton';
 
 export default function Login() {
   const navigate = useNavigate();
+  const location = useLocation();
   const authLogin = useAuthStore((s) => s.login);
+  const currentUser = useAuthStore((s) => s.user);
   const canvasRef = useRef(null);
+
+  // Auto redirect if already logged in
+  useEffect(() => {
+    if (currentUser) {
+      const isAdminPath = location.pathname.startsWith('/admin');
+      if (isAdminPath) {
+        navigate('/admin', { replace: true });
+      } else {
+        const from = location.state?.from;
+        const target = (from && !from.startsWith('/admin')) ? from : '/';
+        navigate(target, { replace: true });
+      }
+    }
+  }, [currentUser, location.pathname, navigate]);
 
   // Form State
   const [formData, setFormData] = useState({
@@ -243,12 +259,20 @@ export default function Login() {
         }
 
         login(user, token);
-        const from = location.state?.from || '/';
+        const isAdminPath = location.pathname.startsWith('/admin');
+
+        let target = location.state?.from;
+        if (isAdminPath) {
+          target = (target && target.startsWith('/admin')) ? target : '/admin';
+        } else {
+          target = (target && !target.startsWith('/admin')) ? target : '/';
+        }
+
         const bookingState = location.state?.bookingState;
-        if (from === '/booking') {
+        if (target === '/booking') {
           sessionStorage.setItem('booking_redirect_auth', 'true');
         }
-        navigate(from, { state: bookingState });
+        navigate(target, { state: bookingState, replace: true });
       } catch (error) {
         console.error('Login error:', error);
         const message = error.response?.data?.message || error.message || 'Đăng nhập thất bại. Vui lòng thử lại!';

@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { Search, Plus, Edit2, Users, X, Save, ToggleLeft, ToggleRight } from 'lucide-react';
 import apiClient from '../../../services/apiClient';
 import Toast from '../../../components/Toast';
+import ExpandableTextarea from '../../../components/ExpandableTextarea';
 
 const EMPTY_FORM = { name: '', description: '', status: 'ON' };
 
@@ -239,8 +240,10 @@ export default function AdminAudienceTypes() {
               </div>
               <div>
                 <label className="block text-[11px] font-bold text-zinc-400 uppercase mb-1.5">Mô tả <span className="text-red-400">*</span></label>
-                <textarea
-                  required rows={3}
+                <ExpandableTextarea
+                  label="Mô tả loại khán giả"
+                  required
+                  rows={3}
                   value={form.description}
                   onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
                   className="w-full text-sm text-white rounded-xl px-3 py-2.5 focus:outline-none resize-none"

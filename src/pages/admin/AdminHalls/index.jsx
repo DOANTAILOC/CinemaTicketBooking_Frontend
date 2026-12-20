@@ -11,7 +11,9 @@ import {
   createHallType,
   updateHallType
 } from '../../../services/hallService';
+import { uploadHallImages } from '../../../services/mediaService';
 import Toast from '../../../components/Toast';
+import ExpandableTextarea from '../../../components/ExpandableTextarea';
 
 // Tiện ích chuyển chỉ số hàng thành ký tự A, B, C...
 const getRowLabel = (index) => {
@@ -38,9 +40,11 @@ export default function AdminHalls() {
   // States cho modal loại phòng chiếu (Hall Types)
   const [typeModalOpen, setTypeModalOpen] = useState(false);
   const [editingType, setEditingType] = useState(null);
-  const [typeForm, setTypeForm] = useState({ name: '', style: '', convenience: '', description: '', imagesText: '' });
+  const [typeForm, setTypeForm] = useState({ name: '', style: '', convenience: '', description: '', images: [] });
   const [typeFormErrors, setTypeFormErrors] = useState({});
   const [savingType, setSavingType] = useState(false);
+  const [uploadingTypeImages, setUploadingTypeImages] = useState(false);
+  const [urlInput, setUrlInput] = useState('');
 
   // States cho modal sơ đồ ghế
   const [seatMapModalOpen, setSeatMapModalOpen] = useState(false);
@@ -243,17 +247,18 @@ const isHallActive = (status) => {
 
   // Mở modal Thêm/Sửa loại phòng chiếu
   const openTypeModal = (type = null) => {
+    setUrlInput('');
     if (type) {
       setEditingType(type);
-      let urls = '';
+      let imgList = [];
       if (Array.isArray(type.images)) {
-        urls = type.images.join('\n');
+        imgList = type.images;
       } else if (typeof type.images === 'string') {
         try {
           const parsed = JSON.parse(type.images);
-          urls = Array.isArray(parsed) ? parsed.join('\n') : type.images;
+          imgList = Array.isArray(parsed) ? parsed : (type.images ? [type.images] : []);
         } catch {
-          urls = type.images;
+          imgList = type.images ? [type.images] : [];
         }
       }
       setTypeForm({
@@ -261,7 +266,7 @@ const isHallActive = (status) => {
         style: type.style || '',
         convenience: type.convenience || '',
         description: type.description || '',
-        imagesText: urls
+        images: imgList
       });
     } else {
       setEditingType(null);
@@ -270,11 +275,56 @@ const isHallActive = (status) => {
         style: 'Thông thường',
         convenience: '',
         description: '',
-        imagesText: ''
+        images: []
       });
     }
     setTypeFormErrors({});
     setTypeModalOpen(true);
+  };
+
+  // Tải nhiều ảnh phòng chiếu từ máy tính lên Cloudinary
+  const handleFileUploadForHallType = async (e) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+
+    setUploadingTypeImages(true);
+    try {
+      const uploadedUrls = await uploadHallImages(files);
+      if (Array.isArray(uploadedUrls) && uploadedUrls.length > 0) {
+        setTypeForm((prev) => ({
+          ...prev,
+          images: [...(prev.images || []), ...uploadedUrls]
+        }));
+        addToast(`Tải lên thành công ${uploadedUrls.length} hình ảnh!`, 'success');
+      } else {
+        addToast('Không thể tải ảnh lên, vui lòng thử lại', 'error');
+      }
+    } catch (err) {
+      console.error('Failed to upload hall type images:', err);
+      addToast('Lỗi khi tải ảnh lên Cloudinary', 'error');
+    } finally {
+      setUploadingTypeImages(false);
+      e.target.value = ''; // Reset input file
+    }
+  };
+
+  // Thêm ảnh từ URL dán thủ công
+  const handleAddUrlImage = () => {
+    if (!urlInput.trim()) return;
+    const url = urlInput.trim();
+    setTypeForm((prev) => ({
+      ...prev,
+      images: [...(prev.images || []), url]
+    }));
+    setUrlInput('');
+  };
+
+  // Xóa ảnh khỏi bộ sưu tập
+  const handleRemoveImage = (indexToRemove) => {
+    setTypeForm((prev) => ({
+      ...prev,
+      images: (prev.images || []).filter((_, idx) => idx !== indexToRemove)
+    }));
   };
 
   // Validate form loại phòng
@@ -294,17 +344,12 @@ const isHallActive = (status) => {
     if (!validateTypeForm()) return;
     setSavingType(true);
 
-    const imagesArray = typeForm.imagesText
-      .split('\n')
-      .map(url => url.trim())
-      .filter(url => url.length > 0);
-
     const payload = {
       name: typeForm.name,
       style: typeForm.style,
       convenience: typeForm.convenience,
       description: typeForm.description,
-      images: imagesArray
+      images: Array.isArray(typeForm.images) ? typeForm.images.filter(url => url && url.trim()) : []
     };
 
     try {
@@ -685,10 +730,11 @@ const isHallActive = (status) => {
           <div className="rounded-2xl border border-white/5 overflow-hidden bg-zinc-950/20">
             <div
               className="grid items-center px-6 py-3.5 border-b border-white/5 bg-zinc-950/80 text-zinc-400 text-xs font-bold uppercase tracking-wider"
-              style={{ gridTemplateColumns: '80px 1.5fr 1fr 2fr 1.5fr 80px' }}
+              style={{ gridTemplateColumns: '70px 1.2fr 130px 1fr 1.8fr 1.5fr 70px' }}
             >
               <span>Mã số</span>
               <span>Tên loại phòng</span>
+              <span>Hình ảnh</span>
               <span>Phong cách</span>
               <span>Tiện ích chính</span>
               <span>Mô tả</span>
@@ -701,10 +747,11 @@ const isHallActive = (status) => {
                   <div
                     key={i}
                     className="grid items-center px-6 py-4"
-                    style={{ gridTemplateColumns: '80px 1.5fr 1fr 2fr 1.5fr 80px' }}
+                    style={{ gridTemplateColumns: '70px 1.2fr 130px 1fr 1.8fr 1.5fr 70px' }}
                   >
                     <div className="h-4 rounded bg-white/5 animate-pulse w-2/3" />
                     <div className="h-4 rounded bg-white/5 animate-pulse w-2/3" />
+                    <div className="h-6 rounded bg-white/5 animate-pulse w-20" />
                     <div className="h-4 rounded bg-white/5 animate-pulse w-1/3" />
                     <div className="h-4 rounded bg-white/5 animate-pulse w-2/3" />
                     <div className="h-4 rounded bg-white/5 animate-pulse w-3/4" />
@@ -717,41 +764,66 @@ const isHallActive = (status) => {
                 <p className="text-sm font-medium">Chưa có loại phòng chiếu nào trong CSDL</p>
               </div>
             ) : (
-              hallTypes.map((type) => (
-                <div
-                  key={type.id}
-                  className="grid items-start px-6 py-4 border-b border-white/5 hover:bg-white/2 transition-all text-sm text-zinc-300"
-                  style={{ gridTemplateColumns: '80px 1.5fr 1fr 2fr 1.5fr 80px' }}
-                >
-                  <span className="font-bold text-zinc-500 pt-1">#{type.id}</span>
-                  <div className="pt-1 flex flex-col gap-2">
-                    <span className="font-semibold text-white">{type.name}</span>
-                    {/* Preview Images badge */}
-                    {type.images && (
-                      <span className="text-[10px] text-zinc-500">
-                        ({Array.isArray(type.images) ? type.images.length : 0} ảnh đính kèm)
-                      </span>
-                    )}
-                  </div>
-                  <span className="text-indigo-400 font-bold pt-1">{type.style}</span>
-                  <span className="text-zinc-400 text-xs leading-relaxed pt-1 whitespace-pre-wrap">{type.convenience}</span>
-                  <span className="text-zinc-500 text-xs leading-relaxed pt-1 line-clamp-2" title={type.description}>
-                    {type.description}
-                  </span>
+              hallTypes.map((type) => {
+                const imagesList = Array.isArray(type.images)
+                  ? type.images
+                  : (typeof type.images === 'string' ? [type.images] : []);
 
-                  <div className="flex items-center justify-center pt-0.5">
-                    <button
-                      onClick={() => openTypeModal(type)}
-                      className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/5 transition-all cursor-pointer"
-                    >
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
-                        <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
-                        <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
-                      </svg>
-                    </button>
+                return (
+                  <div
+                    key={type.id}
+                    className="grid items-start px-6 py-4 border-b border-white/5 hover:bg-white/2 transition-all text-sm text-zinc-300"
+                    style={{ gridTemplateColumns: '70px 1.2fr 130px 1fr 1.8fr 1.5fr 70px' }}
+                  >
+                    <span className="font-bold text-zinc-500 pt-1">#{type.id}</span>
+                    <span className="font-semibold text-white pt-1">{type.name}</span>
+
+                    {/* Image Preview Thumbnails */}
+                    <div className="flex items-center gap-1.5 pt-1">
+                      {imagesList.length > 0 ? (
+                        <>
+                          <div className="flex -space-x-2 overflow-hidden py-0.5">
+                            {imagesList.slice(0, 3).map((img, idx) => (
+                              <img
+                                key={idx}
+                                src={img}
+                                alt={`hall-type-${type.id}-img-${idx}`}
+                                className="inline-block h-8 w-11 rounded-lg object-cover ring-2 ring-zinc-900 border border-white/10 shadow-sm"
+                                onError={(e) => { e.target.style.display = 'none'; }}
+                              />
+                            ))}
+                          </div>
+                          {imagesList.length > 3 && (
+                            <span className="text-[10px] text-indigo-400 font-bold bg-indigo-500/10 px-1.5 py-0.5 rounded-md border border-indigo-500/20">
+                              +{imagesList.length - 3}
+                            </span>
+                          )}
+                        </>
+                      ) : (
+                        <span className="text-zinc-600 text-xs italic">Chưa có ảnh</span>
+                      )}
+                    </div>
+
+                    <span className="text-indigo-400 font-bold pt-1">{type.style}</span>
+                    <span className="text-zinc-400 text-xs leading-relaxed pt-1 whitespace-pre-wrap">{type.convenience}</span>
+                    <span className="text-zinc-500 text-xs leading-relaxed pt-1 line-clamp-2" title={type.description}>
+                      {type.description}
+                    </span>
+
+                    <div className="flex items-center justify-center pt-0.5">
+                      <button
+                        onClick={() => openTypeModal(type)}
+                        className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/5 transition-all cursor-pointer"
+                      >
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
+                          <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
+                          <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
+                        </svg>
+                      </button>
+                    </div>
                   </div>
-                </div>
-              ))
+                );
+              })
             )}
           </div>
         </div>
@@ -899,8 +971,9 @@ const isHallActive = (status) => {
 
               <div>
                 <label className={labelClass}>Tiện ích (Tiện nghi chính) *</label>
-                <textarea
-                  rows="2"
+                <ExpandableTextarea
+                  label="Tiện ích & Tiện nghi"
+                  rows={2}
                   className={inputClass}
                   placeholder="Ví dụ: Hệ thống âm thanh vòm Dolby, Ghế bọc da BoConcept, ẩm thực phục vụ..."
                   value={typeForm.convenience}
@@ -911,8 +984,9 @@ const isHallActive = (status) => {
 
               <div>
                 <label className={labelClass}>Mô tả chi tiết *</label>
-                <textarea
-                  rows="3"
+                <ExpandableTextarea
+                  label="Mô tả loại phòng chiếu"
+                  rows={3}
                   className={inputClass}
                   placeholder="Mô tả kỹ lưỡng về loại phòng chiếu này để hiển thị trang giới thiệu phòng chiếu..."
                   value={typeForm.description}
@@ -921,15 +995,100 @@ const isHallActive = (status) => {
                 {typeFormErrors.description && <p className="text-red-400 text-xs mt-1 text-left">{typeFormErrors.description}</p>}
               </div>
 
+              {/* Hình ảnh loại phòng chiếu (Cloudinary upload & gallery preview) */}
               <div>
-                <label className={labelClass}>Liên kết hình ảnh (Đường dẫn URLs, Mỗi dòng 1 đường dẫn)</label>
-                <textarea
-                  rows="3"
-                  className={`${inputClass} font-mono text-xs`}
-                  placeholder="https://example.com/image1.jpg&#10;https://example.com/image2.jpg"
-                  value={typeForm.imagesText}
-                  onChange={(e) => setTypeForm({ ...typeForm, imagesText: e.target.value })}
-                />
+                <div className="flex items-center justify-between mb-2">
+                  <label className="text-xs font-bold uppercase tracking-wider text-zinc-300">
+                    Hình ảnh loại phòng ({typeForm.images?.length || 0})
+                  </label>
+                  <label className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl cursor-pointer transition-all shadow-sm select-none">
+                    {uploadingTypeImages ? (
+                      <>
+                        <svg className="w-3.5 h-3.5 animate-spin text-white" viewBox="0 0 24 24" fill="none">
+                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                        </svg>
+                        <span>Đang tải lên...</span>
+                      </>
+                    ) : (
+                      <>
+                        <svg className="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                        </svg>
+                        <span>Tải ảnh từ máy</span>
+                      </>
+                    )}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      className="hidden"
+                      disabled={uploadingTypeImages}
+                      onChange={handleFileUploadForHallType}
+                    />
+                  </label>
+                </div>
+
+                {/* Input dán URL ảnh thủ công */}
+                <div className="flex gap-2 mb-3">
+                  <input
+                    type="url"
+                    className={inputClass}
+                    placeholder="Dán đường dẫn URL ảnh (https://...)"
+                    value={urlInput}
+                    onChange={(e) => setUrlInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleAddUrlImage();
+                      }
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={handleAddUrlImage}
+                    className="px-4 py-2 bg-white/10 hover:bg-white/15 text-zinc-200 text-xs font-semibold rounded-xl border border-white/10 shrink-0 transition-all cursor-pointer"
+                  >
+                    Thêm URL
+                  </button>
+                </div>
+
+                {/* Thư viện xem trước danh sách ảnh */}
+                {typeForm.images && typeForm.images.length > 0 ? (
+                  <div className="grid grid-cols-3 gap-2.5 max-h-48 overflow-y-auto p-2.5 bg-zinc-900/60 border border-white/10 rounded-xl shadow-inner">
+                    {typeForm.images.map((imgUrl, idx) => (
+                      <div key={idx} className="relative group aspect-video rounded-lg overflow-hidden border border-white/10 bg-black/40 shadow-sm">
+                        <img
+                          src={imgUrl}
+                          alt={`preview-${idx}`}
+                          className="w-full h-full object-cover transition-transform group-hover:scale-105"
+                          onError={(e) => { e.target.src = 'https://via.placeholder.com/150?text=Lỗi+ảnh'; }}
+                        />
+                        <span className="absolute bottom-1 left-1 bg-black/70 text-[9px] font-mono text-zinc-300 px-1.5 py-0.5 rounded backdrop-blur-sm">
+                          #{idx + 1}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveImage(idx)}
+                          className="absolute top-1 right-1 p-1 bg-red-600/90 hover:bg-red-600 text-white rounded-full transition-all opacity-80 group-hover:opacity-100 shadow-md cursor-pointer"
+                          title="Xóa ảnh này"
+                        >
+                          <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                            <path d="M6 18L18 6M6 6l12 12" />
+                          </svg>
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="py-5 px-4 border border-dashed border-white/10 rounded-xl bg-zinc-900/20 text-center">
+                    <svg className="w-7 h-7 text-zinc-600 mx-auto mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                    <p className="text-xs text-zinc-500 font-medium">Chưa có hình ảnh nào được đính kèm.</p>
+                    <p className="text-[11px] text-zinc-600 mt-0.5">Nhấn "Tải ảnh từ máy" hoặc dán URL ở trên để thêm ảnh.</p>
+                  </div>
+                )}
               </div>
 
               <div className="pt-4 border-t border-white/5 flex justify-end gap-3">

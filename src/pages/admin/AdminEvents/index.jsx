@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo, useCallback } from 'react';
 import { getAllEvents, createEvent, updateEvent, updateEventStatus } from '../../../services/eventService';
 import { uploadEventPoster, uploadEventBanner } from '../../../services/mediaService';
 import Toast from '../../../components/Toast';
+import ExpandableTextarea from '../../../components/ExpandableTextarea';
 
 const isEventActive = (status) => {
   if (!status) return false;
@@ -23,9 +24,6 @@ export default function AdminEvents() {
   const [saving, setSaving] = useState(false);
   const [uploadingPoster, setUploadingPoster] = useState(false);
   const [uploadingBanner, setUploadingBanner] = useState(false);
-
-  // Phóng to khung soạn thảo mô tả state
-  const [isExpandDescOpen, setIsExpandDescOpen] = useState(false);
 
   // Toast notifications state
   const [toasts, setToasts] = useState([]);
@@ -87,7 +85,6 @@ export default function AdminEvents() {
       setForm({ title: '', description: '', poster: '', banner: '' });
     }
     setFormErrors({});
-    setIsExpandDescOpen(false);
     setModalOpen(true);
   };
 
@@ -404,22 +401,11 @@ export default function AdminEvents() {
               </div>
 
               <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <label className="block text-xs font-bold text-zinc-300 uppercase tracking-wider">
-                    Nội dung mô tả <span className="text-[#E50914]">*</span>
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => setIsExpandDescOpen(true)}
-                    className="text-[11px] text-cta hover:text-cta-light font-bold flex items-center gap-1 bg-cta/10 border border-cta/30 px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
-                  >
-                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15" />
-                    </svg>
-                    Phóng to khung soạn thảo
-                  </button>
-                </div>
-                <textarea
+                <label className="block text-xs font-bold text-zinc-300 uppercase tracking-wider mb-1.5">
+                  Nội dung mô tả <span className="text-[#E50914]">*</span>
+                </label>
+                <ExpandableTextarea
+                  label="Nội dung mô tả sự kiện"
                   rows={5}
                   placeholder="Nhập chi tiết nội dung sự kiện (nhấn Enter để xuống dòng nhiều đoạn...)"
                   value={form.description}
@@ -513,74 +499,6 @@ export default function AdminEvents() {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
-
-      {/* Expanded Full-Screen Description Modal */}
-      {isExpandDescOpen && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 sm:p-6 bg-black/85 backdrop-blur-md">
-          <div className="w-full max-w-4xl bg-zinc-950 border border-white/15 rounded-2xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh] animate-in fade-in zoom-in duration-200">
-            {/* Modal Header */}
-            <div className="px-6 py-4 border-b border-white/10 bg-zinc-900/60 flex items-center justify-between shrink-0">
-              <div>
-                <h3 className="text-base font-bold text-white flex items-center gap-2">
-                  <span>Phóng to khung soạn thảo mô tả sự kiện</span>
-                </h3>
-                <p className="text-xs text-zinc-400 mt-0.5">
-                  Dễ dàng nhập, phân đoạn, căn chỉnh dòng và xem trước trực quan thực tế
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsExpandDescOpen(false)}
-                className="px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-bold transition-colors cursor-pointer"
-              >
-                ✕ Đóng & Lưu
-              </button>
-            </div>
-
-            {/* Modal Body - 2 Columns (Editor & Live Preview) */}
-            <div className="p-6 overflow-y-auto flex-1 grid grid-cols-1 md:grid-cols-2 gap-6 text-left">
-              {/* Left Column: Full-Height Textarea */}
-              <div className="flex flex-col space-y-2">
-                <div className="flex items-center justify-between text-xs font-bold text-zinc-300 uppercase tracking-wider">
-                  <span>Khung soạn thảo văn bản</span>
-                  <span className="text-zinc-500 font-normal">{form.description.length} ký tự</span>
-                </div>
-                <textarea
-                  rows={14}
-                  placeholder="Nhập chi tiết nội dung sự kiện... (Nhấn Enter để xuống dòng nhiều đoạn)"
-                  value={form.description}
-                  onChange={(e) => setForm({ ...form, description: e.target.value })}
-                  className="w-full h-full min-h-[320px] p-4 rounded-xl bg-zinc-900 border border-white/10 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-[#E50914] font-mono leading-relaxed resize-none"
-                />
-              </div>
-
-              {/* Right Column: Real-Time Rendered Preview */}
-              <div className="flex flex-col space-y-2">
-                <div className="text-xs font-bold text-emerald-400 uppercase tracking-wider">
-                  Khung xem trước hiển thị khán giả
-                </div>
-                <div className="w-full h-full min-h-[320px] p-4 rounded-xl bg-zinc-900/40 border border-zinc-800 text-sm text-zinc-200 leading-relaxed overflow-y-auto whitespace-pre-line font-normal">
-                  {form.description || <span className="text-zinc-600 italic">Nội dung xem trước sẽ xuất hiện tại đây...</span>}
-                </div>
-              </div>
-            </div>
-
-            {/* Modal Footer */}
-            <div className="px-6 py-4 border-t border-white/10 bg-zinc-900/60 flex items-center justify-between shrink-0">
-              <span className="text-xs text-zinc-400">
-                * Các dấu xuống dòng (Enter) sẽ tự động được giữ nguyên khi hiển thị cho khán giả.
-              </span>
-              <button
-                type="button"
-                onClick={() => setIsExpandDescOpen(false)}
-                className="px-5 py-2 rounded-xl bg-[#E50914] hover:bg-opacity-90 text-white text-xs font-bold transition-all shadow-lg cursor-pointer"
-              >
-                Xác nhận & Hoàn tất
-              </button>
-            </div>
           </div>
         </div>
       )}

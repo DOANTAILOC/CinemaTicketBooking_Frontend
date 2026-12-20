@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Search, Plus, Edit2, CheckCircle, XCircle, ShoppingBag, X, Save } from 'lucide-react';
 import apiClient from '../../../services/apiClient';
+import ExpandableTextarea from '../../../components/ExpandableTextarea';
 
 function AdminCard({ children, className = '' }) {
   return (
@@ -263,8 +264,9 @@ export default function AdminProducts() {
               <Input label="Link hình ảnh" value={form.image} onChange={e => setForm({ ...form, image: e.target.value })} placeholder="https://..." />
               <div>
                 <label className="block text-[11px] font-bold text-zinc-400 uppercase mb-1">Mô tả</label>
-                <textarea
-                  rows="2"
+                <ExpandableTextarea
+                  label="Mô tả sản phẩm"
+                  rows={2}
                   value={form.description}
                   onChange={e => setForm({ ...form, description: e.target.value })}
                   className="w-full text-sm text-white rounded-xl px-3 py-2.5 focus:outline-none resize-none"

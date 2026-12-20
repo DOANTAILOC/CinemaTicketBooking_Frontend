@@ -862,7 +862,7 @@ export default function Booking() {
                       </div>
                       {showtime ? (
                         <p className="text-zinc-300 text-[11px] font-semibold">
-                          Galaxy Cinema - <span className="uppercase text-white">{showtime.room || 'RAP 3'}</span>
+                          SO MOVING Cinema - <span className="uppercase text-white">{showtime.room || 'RAP 3'}</span>
                         </p>
                       ) : (
                         <p className="text-zinc-550 text-[11px] italic">Chưa chọn phòng chiếu</p>
@@ -1369,7 +1369,7 @@ export default function Booking() {
                   <span className="text-[11px] text-text-sub3 font-bold uppercase tracking-wider pt-2.5 text-left">Rạp</span>
                   <div className="border border-white/8 rounded-lg p-3 bg-zinc-900/60">
                     <h4 className="font-bold text-sm text-text-main leading-tight">
-                      Galaxy Cinema
+                      SO MOVING Cinema
                     </h4>
                     <p className="text-xs text-text-sub2 font-medium mt-1">
                       {showtime?.start || '10:30'} - {getFullDayLabel(date?.dateObj)}, {date?.dateLabel}/{date?.dateObj?.getFullYear()}

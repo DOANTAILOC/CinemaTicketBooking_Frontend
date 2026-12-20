@@ -253,6 +253,48 @@ export default function AdminLayout() {
 
   return (
     <div className="flex min-h-screen" style={{ background: '#0A0A0A' }}>
+      {/* ── Mobile block overlay — hard block on small screens ── */}
+      <div className="fixed inset-0 z-[9999] flex flex-col items-center justify-center p-8 md:hidden"
+        style={{ background: '#0A0A0A' }}>
+        <div className="w-full max-w-sm text-center space-y-6">
+          {/* Icon */}
+          <div className="w-20 h-20 mx-auto rounded-2xl flex items-center justify-center"
+            style={{ background: 'rgba(207,15,71,0.12)', border: '1px solid rgba(207,15,71,0.3)' }}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="#CF0F47" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="w-10 h-10">
+              <rect x="5" y="2" width="14" height="20" rx="2" />
+              <line x1="12" y1="18" x2="12.01" y2="18" />
+            </svg>
+          </div>
+
+          {/* Text */}
+          <div className="space-y-2">
+            <h2 className="text-white font-bold text-xl">Không hỗ trợ thiết bị nhỏ</h2>
+            <p className="text-zinc-400 text-sm leading-relaxed">
+              Trang quản lý không khả dụng trên điện thoại.
+              Vui lòng truy cập trên máy tính hoặc máy tính bảng để tiếp tục.
+            </p>
+          </div>
+
+          {/* Recommendation chips */}
+          <div className="flex flex-wrap gap-2 justify-center">
+            {['💻 Laptop', '🖥️ Desktop', '📱 Tablet (ngang)'].map(d => (
+              <span key={d} className="px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-300"
+                style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.08)' }}>
+                {d}
+              </span>
+            ))}
+          </div>
+
+          {/* Back to home */}
+          <a
+            href="/"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-white transition-all"
+            style={{ background: '#CF0F47' }}
+          >
+            ← Về trang chủ
+          </a>
+        </div>
+      </div>
       {/* ── Sidebar ─────────────────────────────────────────── */}
       <aside
         className="flex flex-col sticky top-0 h-screen transition-all duration-300 ease-in-out shrink-0 border-r border-white/5"
