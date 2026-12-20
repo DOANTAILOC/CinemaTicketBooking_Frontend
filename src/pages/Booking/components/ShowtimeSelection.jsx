@@ -287,10 +287,10 @@ export default function ShowtimeSelection({ booking, setBooking, movies, dateWin
 
   const showtimesByLang = useMemo(() => {
     return dynamicShowtimes.reduce((acc, st) => {
-      const key = JSON.stringify([st.format, st.lang, st.room]);
-      if (!acc[key]) acc[key] = { format: st.format, lang: st.lang, room: st.room, slots: [] };
+      const key = JSON.stringify([st.format, st.lang]);
+      if (!acc[key]) acc[key] = { format: st.format, lang: st.lang, slots: [] };
       // Deduplicate showtimes with identical start time and room
-      if (!acc[key].slots.some((item) => item.start === st.start)) {
+      if (!acc[key].slots.some((item) => item.start === st.start && item.room === st.room)) {
         acc[key].slots.push(st);
       }
       return acc;
@@ -546,7 +546,7 @@ export default function ShowtimeSelection({ booking, setBooking, movies, dateWin
             </div>
 
             <div className="px-5 py-5 space-y-6">
-              {Object.entries(showtimesByLang).map(([groupLabel, { format, lang, room, slots }]) => {
+              {Object.entries(showtimesByLang).map(([groupLabel, { format, lang, slots }]) => {
                 return (
                   <div key={groupLabel} className="space-y-3 text-left">
                     <div className="flex items-center gap-2">
@@ -556,7 +556,6 @@ export default function ShowtimeSelection({ booking, setBooking, movies, dateWin
                       <span className="text-[10px] tracking-wider font-medium px-2 py-0.5 bg-zinc-900 text-zinc-400 rounded">
                         {lang}
                       </span>
-                      {room && <span className="text-xs text-zinc-300">· {room}</span>}
                     </div>
 
                     <div className="flex flex-wrap gap-2.5">
