@@ -68,7 +68,7 @@ export default function ComboSelection({ booking, setBooking }) {
         </div>
       </div>
 
-      <div className="p-3.5 sm:p-4 grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div className="p-3.5 sm:p-4 flex flex-col gap-3">
         {loading && products.length === 0 ? (
           Array.from({ length: 4 }).map((_, i) => (
             <div key={i} className="flex items-center gap-3.5 p-3.5 rounded-xl border border-white/6 bg-zinc-950/40 animate-pulse">
@@ -88,7 +88,7 @@ export default function ComboSelection({ booking, setBooking }) {
             </div>
           ))
         ) : displayList.length === 0 ? (
-          <div className="md:col-span-2 py-12 flex flex-col items-center justify-center text-center gap-3 px-6">
+          <div className="py-12 flex flex-col items-center justify-center text-center gap-3 px-6">
             <div className="w-14 h-14 rounded-2xl flex items-center justify-center text-3xl bg-white/5">🍿</div>
             <p className="text-zinc-300 text-sm font-semibold">Chưa có combo nào</p>
             <p className="text-zinc-650 text-xs leading-relaxed">Hệ thống chưa cập nhật dữ liệu combo. Bạn có thể bỏ qua bước này.</p>
@@ -108,7 +108,7 @@ export default function ComboSelection({ booking, setBooking }) {
             return (
               <div
                 key={combo.id}
-                className={`flex items-center gap-3.5 p-3.5 rounded-xl border transition-colors ${isFeatured ? 'md:col-span-2' : ''} ${cardTone}`}
+                className={`flex items-center gap-3.5 p-3.5 rounded-xl border transition-colors ${cardTone}`}
               >
                 <div className="w-14 h-14 rounded-xl flex items-center justify-center shrink-0 overflow-hidden bg-white/5">
                   {hasImage ? (
