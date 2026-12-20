@@ -1,5 +1,5 @@
 export default function ShowtimeCard({ id, showtime, selected, onSelect }) {
-  const { start, end, room, available } = showtime;
+  const { start, end, available } = showtime;
   const soldOut = available === 0;
   const lowAvailability = Number.isInteger(available) && available > 0 && available <= 20;
   const availabilityLabel = soldOut ? 'Hết ghế'
@@ -21,7 +21,6 @@ export default function ShowtimeCard({ id, showtime, selected, onSelect }) {
         <span className="text-base leading-tight font-bold text-white">{start}</span>
         {end && <span className="text-[11px]">– {end}</span>}
       </span>
-      {room && <span className="text-[11px] font-medium leading-snug text-zinc-300">{room}</span>}
       <span className={`mt-auto border-t border-white/10 pt-1.5 text-[11px] font-semibold ${lowAvailability ? 'text-amber-300' : 'text-zinc-300'}`}>
         {availabilityLabel}
       </span>

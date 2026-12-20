@@ -47,19 +47,20 @@ export default function ShowtimeSelector({
                 Không có suất chiếu nào cho phim vào ngày này.
               </div>
             ) : (
-              formatsToDisplay.map((format, idx) => (
+              formatsToDisplay.flatMap((format) => Object.entries(Object.groupBy(format.times, (st) => st.room || '')).map(([room, times]) => (
                 <div
-                  key={idx}
+                  key={JSON.stringify([format.name, room])}
                   className="bg-zinc-900/30 border border-zinc-800 rounded-xl p-4 sm:p-5 flex flex-col md:flex-row md:items-start justify-between gap-4"
                 >
                   {/* Format Heading Left */}
-                  <div className="flex-shrink-0 flex items-center">
+                  <div className="flex-shrink-0 flex items-center gap-2">
                     <h4 className="text-body2 font-bold text-text-main uppercase tracking-wider">{format.name}</h4>
+                    {room && <span className="text-xs text-zinc-300">· {room}</span>}
                   </div>
 
                   {/* Times List Grid Right */}
                   <div className="flex flex-wrap gap-2 flex-grow md:justify-end">
-                    {format.times.map((st) => (
+                    {times.map((st) => (
                       <ShowtimeCard
                         key={st.id || `${st.start}-${st.room}`}
                         showtime={st}
@@ -68,7 +69,7 @@ export default function ShowtimeSelector({
                     ))}
                   </div>
                 </div>
-              ))
+              )))
             )}
           </div>
         </div>
