@@ -430,11 +430,17 @@ export default function SeatSelection({ booking, setBooking, pushToast, toasts }
         {/* Seat Selection Grid */}
         <div className="w-full pt-6 pb-6 text-center flex flex-col items-center" style={{ background: '#0F0F0F' }}>
           {/* Audience selection panel */}
-          <div className="mb-4 w-[calc(100%-2rem)] max-w-4xl bg-zinc-900/70 backdrop-blur-md px-5 py-3.5 rounded-2xl border border-zinc-800/90 flex flex-col md:flex-row md:items-center justify-between gap-3.5 relative z-30">
+          <div className="mb-4 w-[calc(100%-2rem)] max-w-4xl bg-zinc-900/70 backdrop-blur-md px-4 py-3.5 md:px-5 rounded-2xl border border-zinc-800/90 flex flex-col md:flex-row md:items-center justify-between gap-2.5 md:gap-3.5 relative z-30">
             {/* Left: Summary label */}
-            <div className="text-left">
+            <div className="flex items-center justify-between pb-2.5 border-b border-white/6 md:block md:pb-0 md:border-b-0 text-left">
               <span className="text-white text-sm font-bold block">Chọn loại vé &amp; Số lượng</span>
-              <span className="text-zinc-400 text-xs mt-0.5 block tabular-nums">
+              <span className="text-zinc-400 text-xs md:hidden tabular-nums">
+                <span className={ticketCount > 0 ? 'text-white font-semibold' : ''}>
+                  {ticketCount}/8
+                </span>{' '}
+                vé
+              </span>
+              <span className="hidden md:block text-zinc-400 text-xs mt-0.5 tabular-nums">
                 Tối đa 8 vé · Đã chọn{' '}
                 <span className={ticketCount > 0 ? 'text-white font-semibold' : ''}>
                   {ticketCount}/8
@@ -442,8 +448,8 @@ export default function SeatSelection({ booking, setBooking, pushToast, toasts }
               </span>
             </div>
 
-            {/* Right: Inline steppers */}
-            <div className="flex flex-wrap items-center gap-2.5 md:justify-end">
+            {/* Right: Stacked borderless rows on mobile, inline pills on desktop */}
+            <div className="flex flex-col divide-y divide-white/6 md:flex-row md:flex-wrap md:items-center md:justify-end md:gap-2.5 md:divide-y-0">
               {['Người lớn', 'U22', 'Trẻ nhỏ'].map((audType, idx) => {
                 const audCount = audienceSelection[audType] || 0;
                 const maxForThisType = 8 - (ticketCount - audCount);
@@ -458,10 +464,10 @@ export default function SeatSelection({ booking, setBooking, pushToast, toasts }
                 return (
                   <div
                     key={audType}
-                    className={`static md:relative flex items-center justify-between gap-3 px-3 py-2 rounded-xl border transition-colors ${
+                    className={`static md:relative flex items-center justify-between gap-3 py-2.5 first:pt-0.5 last:pb-0.5 md:px-3 md:py-2 md:first:pt-2 md:last:pb-2 md:rounded-xl md:border transition-colors ${
                       isActive
-                        ? 'border-[#0EA1CF]/50 bg-sky-950/25'
-                        : 'border-white/8 bg-zinc-950/60'
+                        ? 'md:border-[#0EA1CF]/50 md:bg-sky-950/25'
+                        : 'md:border-white/8 md:bg-zinc-950/60'
                     }`}
                   >
                     <span className="text-xs font-semibold text-zinc-100 select-none">{audType}</span>
