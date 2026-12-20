@@ -59,7 +59,7 @@ export const getCouplePair = (row, col) => {
 };
 
 export const COMBOS = [
-  { id: 'c5', name: 'Combo Đôi', desc: '1 Bắp rang lớn + 2 Nước ngọt vừa', price: 99_000, icon: '🎉', badge: 'Tiết kiệm 21k' },
+  { id: 'c5', name: 'Combo Đôi', desc: '1 Bắp rang lớn + 2 Nước ngọt vừa', price: 99_000, icon: '🍿🥤', badge: 'Tiết kiệm 21k' },
   { id: 'c1', name: 'Bắp rang bơ vừa', desc: 'Vị mặn hoặc ngọt, size M', price: 45_000, icon: '🍿' },
   { id: 'c2', name: 'Bắp rang bơ lớn', desc: 'Vị mặn hoặc ngọt, size L', price: 60_000, icon: '🍿' },
   { id: 'c3', name: 'Nước ngọt vừa', desc: 'Coca-Cola / Sprite / Fanta, 330ml', price: 30_000, icon: '🥤' },

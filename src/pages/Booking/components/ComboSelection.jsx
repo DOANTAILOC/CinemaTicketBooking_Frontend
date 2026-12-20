@@ -68,41 +68,49 @@ export default function ComboSelection({ booking, setBooking }) {
         </div>
       </div>
 
-      <div className="divide-y divide-white/5">
+      <div className="p-3.5 sm:p-4 grid grid-cols-1 md:grid-cols-2 gap-3">
         {loading && products.length === 0 ? (
           Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="flex items-center gap-4 px-5 py-3.5 animate-pulse">
-              <div className="w-16 h-16 rounded-xl shrink-0 bg-white/5" />
+            <div key={i} className="flex items-center gap-3.5 p-3.5 rounded-xl border border-white/6 bg-zinc-950/40 animate-pulse">
+              <div className="w-14 h-14 rounded-xl shrink-0 bg-white/5" />
               <div className="flex-1 space-y-2">
-                <div className="h-3 rounded w-2/5 bg-white/5" />
-                <div className="h-2.5 rounded w-3/5 bg-white/5" />
-                <div className="h-3 rounded w-1/4 bg-white/5" />
-              </div>
-              <div className="flex items-center gap-2 shrink-0">
-                <div className="w-8 h-8 rounded-lg bg-white/5" />
-                <div className="w-5 h-3 rounded bg-white/5" />
-                <div className="w-8 h-8 rounded-lg bg-white/5" />
+                <div className="h-3 rounded w-1/2 bg-white/5" />
+                <div className="h-2.5 rounded w-3/4 bg-white/5" />
+                <div className="flex items-center justify-between pt-1">
+                  <div className="h-3 rounded w-16 bg-white/5" />
+                  <div className="flex items-center gap-1.5">
+                    <div className="w-7 h-7 rounded-lg bg-white/5" />
+                    <div className="w-4 h-3 rounded bg-white/5" />
+                    <div className="w-7 h-7 rounded-lg bg-white/5" />
+                  </div>
+                </div>
               </div>
             </div>
           ))
         ) : displayList.length === 0 ? (
-          <div className="py-12 flex flex-col items-center justify-center text-center gap-3 px-6">
+          <div className="md:col-span-2 py-12 flex flex-col items-center justify-center text-center gap-3 px-6">
             <div className="w-14 h-14 rounded-2xl flex items-center justify-center text-3xl bg-white/5">🍿</div>
             <p className="text-zinc-300 text-sm font-semibold">Chưa có combo nào</p>
             <p className="text-zinc-650 text-xs leading-relaxed">Hệ thống chưa cập nhật dữ liệu combo. Bạn có thể bỏ qua bước này.</p>
           </div>
         ) : (
-          displayList.map((combo) => {
+          displayList.map((combo, idx) => {
             const qty = booking.combos[combo.id] || 0;
             const hasImage = combo.image && !imgErrors[combo.id];
+            const isFeatured = Boolean(combo.badge) || (displayList.length % 2 === 1 && idx === 0);
+            const isMultiIcon = typeof combo.icon === 'string' && Array.from(combo.icon).length > 1;
+            const cardTone = qty > 0
+              ? 'border-[#0EA1CF]/50 bg-sky-950/20'
+              : isFeatured
+                ? 'border-[#CF0F47]/25 bg-white/[0.03] hover:border-[#CF0F47]/45'
+                : 'border-white/8 bg-zinc-950/40 hover:border-white/15';
+
             return (
               <div
                 key={combo.id}
-                className={`flex items-center gap-3 sm:gap-4 px-4 py-3.5 sm:px-5 transition-colors ${
-                  qty > 0 ? 'bg-sky-950/20' : 'hover:bg-white/2'
-                }`}
+                className={`flex items-center gap-3.5 p-3.5 rounded-xl border transition-colors ${isFeatured ? 'md:col-span-2' : ''} ${cardTone}`}
               >
-                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl flex items-center justify-center shrink-0 overflow-hidden bg-white/5">
+                <div className="w-14 h-14 rounded-xl flex items-center justify-center shrink-0 overflow-hidden bg-white/5">
                   {hasImage ? (
                     <img
                       src={combo.image}
@@ -111,12 +119,14 @@ export default function ComboSelection({ booking, setBooking }) {
                       onError={() => setImgErrors((e) => ({ ...e, [combo.id]: true }))}
                     />
                   ) : (
-                    <span className="text-3xl leading-none">{combo.icon || '🍿'}</span>
+                    <span className={`${isMultiIcon ? 'text-xl tracking-tight' : 'text-3xl'} leading-none select-none`}>
+                      {combo.icon || '🍿'}
+                    </span>
                   )}
                 </div>
 
-                <div className="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 text-left">
-                  <div className="flex-grow min-w-0">
+                <div className="flex-1 min-w-0 flex flex-col gap-1.5 text-left">
+                  <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="text-white text-xs sm:text-sm font-semibold leading-snug">{combo.name}</p>
                       {combo.badge && (
@@ -125,38 +135,41 @@ export default function ComboSelection({ booking, setBooking }) {
                         </span>
                       )}
                     </div>
-                    <p className="text-zinc-500 text-[11px] sm:text-xs mt-0.5 leading-relaxed">{combo.desc}</p>
-                    <p className="text-white text-xs sm:text-sm font-extrabold mt-1 tabular-nums">
-                      {fmtVND(combo.price)}
-                      {qty >= 2 && (
-                        <span className="ml-2 text-[#CF0F47] text-xs font-bold">= {fmtVND(combo.price * qty)}</span>
-                      )}
-                    </p>
+                    <p className="text-zinc-500 text-[11px] sm:text-xs mt-0.5 leading-snug line-clamp-2">{combo.desc}</p>
                   </div>
 
-                  <div className="flex items-center gap-1.5 self-end sm:self-center shrink-0">
-                    <button
-                      type="button"
-                      aria-label={`Giảm ${combo.name}`}
-                      onClick={() => change(combo.id, -1)}
-                      disabled={qty === 0}
-                      className="w-8 h-8 rounded-lg border border-white/10 bg-zinc-900 text-zinc-200 hover:bg-zinc-800 hover:text-white flex items-center justify-center transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-zinc-900"
-                      style={{ touchAction: 'manipulation' }}
-                    >
-                      <Minus className="w-3.5 h-3.5" />
-                    </button>
-                    <span className={`w-6 text-center text-sm font-bold tabular-nums select-none ${qty > 0 ? 'text-white' : 'text-zinc-500'}`}>
-                      {qty}
-                    </span>
-                    <button
-                      type="button"
-                      aria-label={`Tăng ${combo.name}`}
-                      onClick={() => change(combo.id, 1)}
-                      className="w-8 h-8 rounded-lg border border-white/10 bg-zinc-900 text-zinc-200 hover:bg-zinc-800 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
-                      style={{ touchAction: 'manipulation' }}
-                    >
-                      <Plus className="w-3.5 h-3.5" />
-                    </button>
+                  <div className="flex items-center justify-between gap-2 pt-0.5">
+                    <p className="text-white text-xs sm:text-sm font-extrabold tabular-nums truncate">
+                      {fmtVND(combo.price)}
+                      {qty >= 2 && (
+                        <span className="ml-1.5 text-[#CF0F47] text-[11px] sm:text-xs font-bold">= {fmtVND(combo.price * qty)}</span>
+                      )}
+                    </p>
+
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        aria-label={`Giảm ${combo.name}`}
+                        onClick={() => change(combo.id, -1)}
+                        disabled={qty === 0}
+                        className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg border border-white/10 bg-zinc-900 text-zinc-200 hover:bg-zinc-800 hover:text-white flex items-center justify-center transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-zinc-900"
+                        style={{ touchAction: 'manipulation' }}
+                      >
+                        <Minus className="w-3.5 h-3.5" />
+                      </button>
+                      <span className={`w-5 sm:w-6 text-center text-xs sm:text-sm font-bold tabular-nums select-none ${qty > 0 ? 'text-white' : 'text-zinc-500'}`}>
+                        {qty}
+                      </span>
+                      <button
+                        type="button"
+                        aria-label={`Tăng ${combo.name}`}
+                        onClick={() => change(combo.id, 1)}
+                        className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg border border-white/10 bg-zinc-900 text-zinc-200 hover:bg-zinc-800 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                        style={{ touchAction: 'manipulation' }}
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
