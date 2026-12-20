@@ -54,11 +54,13 @@ export default function ShowtimeSelector({
                 >
                   {/* Format Heading Left */}
                   <div className="flex-shrink-0 flex items-center gap-2">
-                    <h4 className="text-body2 font-bold text-text-main uppercase tracking-wider">{format.name}</h4>
+                    <h4 className="text-body2 font-bold text-text-main tracking-wider">
+                      {format.format && format.lang ? `${format.format} · ${format.lang}` : format.name}
+                    </h4>
                   </div>
 
                   {/* Times List Grid Right */}
-                  <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:[&>button]:w-33 md:justify-end">
+                  <div className="flex flex-wrap items-start gap-2 md:justify-end">
                     {format.times.map((st) => (
                       <ShowtimeCard
                         key={st.id || `${st.start}-${st.room}`}

@@ -1,221 +1,9 @@
 import React, { useEffect, useMemo, useState, useRef, useCallback, memo } from 'react';
-import { createPortal } from 'react-dom';
 import { Minus, Plus } from 'lucide-react';
 import { useBookingStore } from '../../../store/bookingStore';
 import { isSeatDisabledForCount, getBlockModesForTicketCount, findBestValidCandidateBlock, getActiveBlockSize } from '../bookingUtils';
 import { getSeatRow, hasAisleBeforeSeat } from '../seatLayout';
 import Toast from '../../../components/Toast';
-
-const CustomDropdown = memo(function CustomDropdown({ value, max, onChange }) {
-  const [isOpen, setIsOpen] = useState(false);
-  const [localValue, setLocalValue] = useState(value);
-  const [isMobile, setIsMobile] = useState(() => window.innerWidth < 768);
-  const wrapperRef = useRef(null);
-  const popoverRef = useRef(null);
-
-  useEffect(() => { setLocalValue(value); }, [value]);
-
-  useEffect(() => {
-    const check = () => setIsMobile(window.innerWidth < 768);
-    window.addEventListener('resize', check, { passive: true });
-    return () => window.removeEventListener('resize', check);
-  }, []);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    function handleOutside(e) {
-      const inWrapper = wrapperRef.current?.contains(e.target);
-      const inPopover = popoverRef.current?.contains(e.target);
-      if (!inWrapper && !inPopover) {
-        commitValue(localValue);
-        setIsOpen(false);
-      }
-    }
-    document.addEventListener('mousedown', handleOutside);
-    document.addEventListener('touchstart', handleOutside, { passive: true });
-    return () => {
-      document.removeEventListener('mousedown', handleOutside);
-      document.removeEventListener('touchstart', handleOutside);
-    };
-  }, [isOpen, localValue]);
-
-  const commitValue = useCallback((val) => {
-    onChange(val);
-    setLocalValue(val);
-  }, [onChange]);
-
-  const sliderPanel = (
-    <div
-      ref={popoverRef}
-      className={
-        isMobile
-          ? 'fixed left-1/2 top-1/2 w-[calc(100vw-32px)] max-w-[280px] rounded-2xl border border-zinc-800 shadow-2xl z-[99999] p-4 flex flex-col gap-3'
-          : 'absolute right-0 mt-2 w-60 sm:w-68 rounded-2xl border border-zinc-800 shadow-2xl z-[9999] p-3.5 flex flex-col gap-2.5'
-      }
-      style={{
-        backgroundColor: '#18181b',
-        animation: isMobile ? 'fadeInDDMobile 0.15s ease-out forwards' : 'fadeInDDDesktop 0.15s ease-out forwards',
-      }}
-    >
-      <div className="flex items-center justify-between">
-        <span className="text-[10px] text-zinc-400 font-extrabold uppercase tracking-wider">
-          Số lượng: <span className="text-[#CF0F47]">{localValue} vé</span>
-        </span>
-        {isMobile && (
-          <button
-            onClick={() => { commitValue(localValue); setIsOpen(false); }}
-            className="text-[10px] text-zinc-400 hover:text-white font-bold px-3 py-1 rounded-lg border border-white/10 active:bg-zinc-700/60 transition-colors"
-            style={{ touchAction: 'manipulation' }}
-          >
-            Xong
-          </button>
-        )}
-      </div>
-
-      <div className="px-0.5 pt-0.5 pb-0">
-        <input
-          type="range"
-          min="0"
-          max={max}
-          value={localValue}
-          onChange={e => setLocalValue(parseInt(e.target.value, 10))}
-          onPointerUp={e => commitValue(parseInt(e.target.value, 10))}
-          onMouseUp={e => commitValue(parseInt(e.target.value, 10))}
-          onTouchEnd={e => commitValue(parseInt(e.currentTarget.value, 10))}
-          className="custom-ticket-range"
-          style={{ touchAction: 'pan-x' }}
-        />
-
-        {/* Quick tap compact number buttons */}
-        <div className="flex items-center justify-between gap-1 mt-2.5 pt-2 border-t border-zinc-800/80 select-none">
-          {Array.from({ length: max + 1 }, (_, v) => {
-            const isSelected = localValue === v;
-            return (
-              <button
-                key={v}
-                type="button"
-                onClick={() => {
-                  commitValue(v);
-                  setIsOpen(false);
-                }}
-                className={`w-6 h-6 sm:w-6.5 sm:h-6.5 rounded-md text-[11px] font-bold transition-all cursor-pointer flex items-center justify-center select-none active:scale-90 ${
-                  isSelected
-                    ? 'bg-cta text-white shadow-md shadow-cta/40 scale-105'
-                    : 'bg-zinc-900 text-zinc-400 border border-zinc-800 hover:bg-zinc-800 hover:text-white hover:border-zinc-700'
-                }`}
-                style={{ touchAction: 'manipulation' }}
-                title={`Chọn nhanh ${v} vé`}
-              >
-                {v}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-    </div>
-  );
-
-  return (
-    <div className="relative inline-block" ref={wrapperRef}>
-      <button
-        type="button"
-        onClick={() => { setLocalValue(value); setIsOpen(o => !o); }}
-        className="w-20 bg-zinc-950/60 text-white font-extrabold text-xs px-3 py-1.5 rounded-xl border border-white/8 hover:border-[#CF0F47]/50 focus:outline-none focus:border-[#CF0F47] transition-colors flex items-center justify-between cursor-pointer select-none"
-        style={{ boxShadow: isOpen ? '0 0 0 1px #CF0F47' : 'none', touchAction: 'manipulation' }}
-      >
-        <span>{value} vé</span>
-        <svg
-          className={`w-3 h-3 text-zinc-400 transition-transform duration-150 ${isOpen ? 'rotate-180' : ''}`}
-          fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24"
-        >
-          <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
-        </svg>
-      </button>
-
-      {isOpen && (
-        isMobile
-          ? createPortal(
-            <>
-              <div
-                className="fixed inset-0 bg-black/60 z-[99998]"
-                style={{ animation: 'fadeInBackdrop 0.15s ease-out forwards' }}
-                onClick={() => { commitValue(localValue); setIsOpen(false); }}
-              />
-              {sliderPanel}
-            </>,
-            document.body
-          )
-          : sliderPanel
-      )}
-
-      <style>{`
-        input.custom-ticket-range[type=range] {
-          -webkit-appearance: none;
-          appearance: none;
-          background: transparent;
-          cursor: pointer;
-          width: 100%;
-          touch-action: pan-x;
-        }
-        input.custom-ticket-range[type=range]:focus { outline: none; }
-        input.custom-ticket-range[type=range]::-webkit-slider-runnable-track {
-          background: rgba(255,255,255,0.1);
-          height: 6px;
-          border-radius: 9999px;
-        }
-        input.custom-ticket-range[type=range]::-webkit-slider-thumb {
-          -webkit-appearance: none;
-          appearance: none;
-          width: 36px;
-          height: 44px;
-          background-color: transparent;
-          background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 16'%3E%3Cdefs%3E%3ClinearGradient id='tg' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23EF4444'/%3E%3Cstop offset='100%25' stop-color='%23991B1B'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M3 0a3 3 0 0 0-3 3v2a2 2 0 0 1 0 4v2a3 3 0 0 0 3 3h26a3 3 0 0 0 3-3V9a2 2 0 0 1 0-4V3a3 3 0 0 0-3-3H3Z' fill='url(%23tg)'/%3E%3Cpath d='M4 2h24v12H4V2Z' fill='none' stroke='%23FFF' stroke-opacity='.3' stroke-width='.8' stroke-dasharray='2 1.5'/%3E%3Cline x1='8' y1='2' x2='8' y2='14' stroke='%23FFF' stroke-opacity='.4' stroke-width='.8' stroke-dasharray='1.5 1.5'/%3E%3Cpath d='M20 5.5l.8 1.6 1.8.3-1.3 1.3.3 1.8-1.6-.8-1.6.8.3-1.8-1.3-1.3 1.8-.3z' fill='%23FFF' fill-opacity='.8'/%3E%3C/svg%3E");
-          background-position: center;
-          background-repeat: no-repeat;
-          background-size: 36px 18px;
-          cursor: ew-resize;
-          border: none;
-          filter: drop-shadow(0 0 4px rgba(207,15,71,0.5));
-          margin-top: -19px;
-        }
-        input.custom-ticket-range[type=range]::-webkit-slider-thumb:active {
-          filter: drop-shadow(0 0 8px rgba(207,15,71,0.8));
-        }
-        input.custom-ticket-range[type=range]::-moz-range-track {
-          background: rgba(255,255,255,0.1);
-          height: 6px;
-          border-radius: 9999px;
-        }
-        input.custom-ticket-range[type=range]::-moz-range-thumb {
-          width: 36px;
-          height: 44px;
-          background-color: transparent;
-          background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 16'%3E%3Cdefs%3E%3ClinearGradient id='tg' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23EF4444'/%3E%3Cstop offset='100%25' stop-color='%23991B1B'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M3 0a3 3 0 0 0-3 3v2a2 2 0 0 1 0 4v2a3 3 0 0 0 3 3h26a3 3 0 0 0 3-3V9a2 2 0 0 1 0-4V3a3 3 0 0 0-3-3H3Z' fill='url(%23tg)'/%3E%3Cpath d='M4 2h24v12H4V2Z' fill='none' stroke='%23FFF' stroke-opacity='.3' stroke-width='.8' stroke-dasharray='2 1.5'/%3E%3Cline x1='8' y1='2' x2='8' y2='14' stroke='%23FFF' stroke-opacity='.4' stroke-width='.8' stroke-dasharray='1.5 1.5'/%3E%3Cpath d='M20 5.5l.8 1.6 1.8.3-1.3 1.3.3 1.8-1.6-.8-1.6.8.3-1.8-1.3-1.3 1.8-.3z' fill='%23FFF' fill-opacity='.8'/%3E%3C/svg%3E");
-          background-position: center;
-          background-repeat: no-repeat;
-          background-size: 36px 18px;
-          cursor: ew-resize;
-          border: none;
-          filter: drop-shadow(0 0 4px rgba(207,15,71,0.5));
-        }
-
-        @keyframes fadeInBackdrop {
-          from { opacity: 0; }
-          to   { opacity: 1; }
-        }
-        @keyframes fadeInDDMobile {
-          from { opacity: 0; transform: translate(-50%, -50%) scale(0.95); }
-          to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-        }
-        @keyframes fadeInDDDesktop {
-          from { opacity: 0; transform: translateY(4px); }
-          to   { opacity: 1; transform: translateY(0); }
-        }
-      `}</style>
-    </div>
-  );
-});
-
 
 const SeatCell = memo(function SeatCell({ seat, selected, previewSelected, isOrphan, disabled, onToggle, onMouseEnter, onMouseLeave, displayNumber, zoom = 1.0 }) {
   if (!seat) return null;
@@ -258,12 +46,10 @@ const SeatCell = memo(function SeatCell({ seat, selected, previewSelected, isOrp
         <button
           disabled
           title={`Ghế ${id} đang được người khác giữ tạm`}
-          className="rounded-lg flex items-center justify-center bg-purple-900/90 border-2 border-purple-400 text-purple-100 font-extrabold cursor-not-allowed select-none relative shadow-[0_0_14px_rgba(168,85,247,0.8)] animate-pulse"
+          className="rounded-lg flex items-center justify-center bg-purple-950/60 border border-purple-500/45 text-purple-300/70 font-semibold cursor-not-allowed select-none"
           style={baseStyle}
         >
           <span>{displayNumber}</span>
-          <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-purple-400 animate-ping" />
-          <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-purple-400 shadow-[0_0_6px_#c084fc]" />
         </button>
         <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 hidden md:group-hover:block bg-purple-950 text-[10px] text-purple-200 px-2.5 py-1 rounded-md shadow-xl whitespace-nowrap border border-purple-500/50 pointer-events-none z-50">
           Ghế {displayName || id} - Đang giữ tạm
@@ -304,8 +90,8 @@ const SeatCell = memo(function SeatCell({ seat, selected, previewSelected, isOrp
       btnClasses += "bg-[#241A12] border-2 border-[#F59E0B]/70 text-[#F59E0B]/70 hover:border-[#F59E0B] hover:text-[#F59E0B] active:bg-[#F59E0B]/20 cursor-pointer font-semibold";
       textStyle = { color: 'rgba(245, 158, 11, 0.75)', opacity: 0.75 };
     } else {
-      btnClasses += "bg-[#16141D] border-2 border-[#332A3B] text-zinc-400/60 hover:border-zinc-500 hover:text-zinc-200 active:bg-zinc-800/60 cursor-pointer font-medium";
-      textStyle = { color: 'rgba(156, 163, 175, 0.6)', opacity: 0.6 };
+      btnClasses += "bg-[#1C1926] border-2 border-zinc-600/80 text-zinc-300 hover:border-zinc-400 hover:text-white active:bg-zinc-800/60 cursor-pointer font-medium";
+      textStyle = { color: '#d4d4d8', opacity: 0.9 };
     }
   }
 
@@ -381,12 +167,10 @@ const CoupleSeatCell = memo(function CoupleSeatCell({
         disabled
         style={btnStyle}
         title={`Ghế đôi ${idL}-${idR} - Đang giữ tạm`}
-        className="rounded-lg flex items-center justify-around bg-purple-900/90 border-2 border-purple-400 text-purple-100 font-extrabold cursor-not-allowed select-none relative shadow-[0_0_14px_rgba(168,85,247,0.8)] animate-pulse"
+        className="rounded-lg flex items-center justify-around bg-purple-950/60 border border-purple-500/45 text-purple-300/70 font-semibold cursor-not-allowed select-none"
       >
         <span>{displayNumberL}</span>
         <span>{displayNumberR}</span>
-        <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-purple-400 animate-ping" />
-        <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-purple-400 shadow-[0_0_6px_#c084fc]" />
       </button>
     );
   }
@@ -398,10 +182,11 @@ const CoupleSeatCell = memo(function CoupleSeatCell({
     btnClass += "bg-[#0EA1CF] border-2 border-[#0EA1CF] text-zinc-950 font-black shadow-[0_0_12px_rgba(14,161,207,0.5)] active:opacity-80 cursor-pointer";
     textStyle = { color: '#09090b', fontWeight: 900, opacity: 1 };
   } else if (disabled) {
-    btnClass += "bg-transparent border border-dashed border-zinc-600/60 opacity-40 cursor-not-allowed";
+    btnClass += "bg-transparent border border-dashed border-zinc-600/60 opacity-35 cursor-not-allowed";
+    textStyle = { color: '#71717a', opacity: 0.6 };
   } else {
-    btnClass += "bg-[#26121F] border-2 border-[#EC4899]/70 text-[#EC4899]/70 hover:border-[#EC4899] hover:text-[#EC4899] active:bg-[#EC4899]/20 cursor-pointer font-semibold";
-    textStyle = { color: 'rgba(236, 72, 153, 0.75)', opacity: 0.75 };
+    btnClass += "bg-[#26121F] border-2 border-[#EC4899]/80 text-[#EC4899]/90 hover:border-[#EC4899] hover:text-[#EC4899] active:bg-[#EC4899]/20 cursor-pointer font-semibold";
+    textStyle = { color: 'rgba(244, 114, 182, 0.9)', opacity: 0.9 };
   }
 
   return (
@@ -433,6 +218,7 @@ export default function SeatSelection({ booking, setBooking, pushToast, toasts }
   } = useBookingStore();
 
   const [zoom, setZoom] = useState(() => (typeof window !== 'undefined' && window.innerWidth < 768 ? 0.75 : 1.0));
+  const [openQtyPicker, setOpenQtyPicker] = useState(null);
   const hasAutoZoomedRef = useRef(false);
 
   // Lotte Cinema Block Modes
@@ -644,30 +430,129 @@ export default function SeatSelection({ booking, setBooking, pushToast, toasts }
         {/* Seat Selection Grid */}
         <div className="w-full pt-6 pb-6 text-center flex flex-col items-center" style={{ background: '#0F0F0F' }}>
           {/* Audience selection panel */}
-          <div className="mb-6 w-[calc(100%-2rem)] max-w-4xl bg-zinc-900/80 backdrop-blur-md px-5 py-3 rounded-2xl border border-zinc-800 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-3 relative z-30">
+          <div className="mb-4 w-[calc(100%-2rem)] max-w-4xl bg-zinc-900/70 backdrop-blur-md px-5 py-3.5 rounded-2xl border border-zinc-800/90 flex flex-col md:flex-row md:items-center justify-between gap-3.5 relative z-30">
             {/* Left: Summary label */}
             <div className="text-left">
-              <span className="text-white text-xs font-bold block">Chọn loại vé &amp; Số lượng</span>
+              <span className="text-white text-sm font-bold block">Chọn loại vé &amp; Số lượng</span>
+              <span className="text-zinc-400 text-xs mt-0.5 block tabular-nums">
+                Tối đa 8 vé · Đã chọn{' '}
+                <span className={ticketCount > 0 ? 'text-white font-semibold' : ''}>
+                  {ticketCount}/8
+                </span>
+              </span>
             </div>
 
-            {/* Right: Clean Dropdown Buttons */}
-            <div className="flex flex-wrap items-center gap-3 md:justify-end">
-              {['Người lớn', 'U22', 'Trẻ nhỏ'].map((audType) => {
+            {/* Right: Inline steppers */}
+            <div className="flex flex-wrap items-center gap-2.5 md:justify-end">
+              {['Người lớn', 'U22', 'Trẻ nhỏ'].map((audType, idx) => {
                 const audCount = audienceSelection[audType] || 0;
                 const maxForThisType = 8 - (ticketCount - audCount);
+                const isActive = audCount > 0;
+                const desktopAlignClass =
+                  idx === 0
+                    ? 'md:inset-x-auto md:left-0'
+                    : idx === 1
+                      ? 'md:inset-x-auto md:left-1/2 md:-translate-x-1/2'
+                      : 'md:inset-x-auto md:right-0';
 
                 return (
-                  <div key={audType} className="flex items-center gap-2 bg-zinc-950/70 px-3 py-1.5 rounded-xl border border-zinc-800/80">
-                    <span className="text-xs font-medium text-zinc-200 select-none pr-1">{audType}</span>
+                  <div
+                    key={audType}
+                    className={`static md:relative flex items-center justify-between gap-3 px-3 py-2 rounded-xl border transition-colors ${
+                      isActive
+                        ? 'border-[#0EA1CF]/50 bg-sky-950/25'
+                        : 'border-white/8 bg-zinc-950/60'
+                    }`}
+                  >
+                    <span className="text-xs font-semibold text-zinc-100 select-none">{audType}</span>
 
-                    <CustomDropdown
-                      value={audCount}
-                      max={maxForThisType}
-                      onChange={(val) => {
-                        const nextSelection = { ...audienceSelection, [audType]: val };
-                        setAudienceSelection(nextSelection);
-                      }}
-                    />
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        aria-label={`Giảm vé ${audType}`}
+                        disabled={audCount <= 0}
+                        onClick={() => {
+                          setOpenQtyPicker(null);
+                          setAudienceSelection({ ...audienceSelection, [audType]: Math.max(0, audCount - 1) });
+                        }}
+                        className="w-7 h-7 rounded-lg flex items-center justify-center border border-white/10 bg-zinc-900 text-zinc-200 hover:bg-zinc-800 hover:text-white transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-zinc-900"
+                        style={{ touchAction: 'manipulation' }}
+                      >
+                        <Minus className="w-3.5 h-3.5" />
+                      </button>
+
+                      <button
+                        type="button"
+                        aria-label={`Chọn nhanh số lượng vé ${audType}`}
+                        aria-expanded={openQtyPicker === audType}
+                        onClick={() => setOpenQtyPicker((prev) => (prev === audType ? null : audType))}
+                        className={`w-7 h-7 rounded-lg text-center text-sm font-bold tabular-nums hover:bg-white/10 hover:text-white transition-colors cursor-pointer select-none ${
+                          isActive ? 'text-white' : 'text-zinc-500'
+                        }`}
+                        style={{ touchAction: 'manipulation' }}
+                        title="Bấm để chọn nhanh số lượng"
+                      >
+                        {audCount}
+                      </button>
+
+                      <button
+                        type="button"
+                        aria-label={`Tăng vé ${audType}`}
+                        disabled={audCount >= maxForThisType}
+                        onClick={() => {
+                          setOpenQtyPicker(null);
+                          setAudienceSelection({ ...audienceSelection, [audType]: Math.min(maxForThisType, audCount + 1) });
+                        }}
+                        className="w-7 h-7 rounded-lg flex items-center justify-center border border-white/10 bg-zinc-900 text-zinc-200 hover:bg-zinc-800 hover:text-white transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-zinc-900"
+                        style={{ touchAction: 'manipulation' }}
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+
+                    {openQtyPicker === audType && (
+                      <>
+                        <div className="fixed inset-0 z-40" onClick={() => setOpenQtyPicker(null)} />
+                        <div className={`absolute inset-x-0 top-full mt-2 z-50 md:w-max ${desktopAlignClass} bg-zinc-900 border border-zinc-700/80 rounded-xl shadow-2xl p-3`}>
+                          <div className="flex items-center justify-between mb-2">
+                            <span className="text-[11px] font-semibold text-zinc-400">
+                              Chọn nhanh · <span className="text-white">{audType}</span>
+                            </span>
+                            <button
+                              type="button"
+                              aria-label="Đóng"
+                              onClick={() => setOpenQtyPicker(null)}
+                              className="text-xs leading-none text-zinc-400 hover:text-white px-1 py-0.5 cursor-pointer"
+                            >
+                              ✕
+                            </button>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            {Array.from({ length: maxForThisType + 1 }, (_, v) => {
+                              const isSelected = audCount === v;
+                              return (
+                                <button
+                                  key={v}
+                                  type="button"
+                                  onClick={() => {
+                                    setAudienceSelection({ ...audienceSelection, [audType]: v });
+                                    setOpenQtyPicker(null);
+                                  }}
+                                  className={`flex-1 md:flex-none md:w-8 h-8 rounded-lg text-xs font-bold tabular-nums transition-colors cursor-pointer flex items-center justify-center ${
+                                    isSelected
+                                      ? 'bg-[#CF0F47] text-white'
+                                      : 'bg-zinc-950/80 text-zinc-300 border border-white/8 hover:bg-zinc-800 hover:text-white'
+                                  }`}
+                                  style={{ touchAction: 'manipulation' }}
+                                >
+                                  {v}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      </>
+                    )}
                   </div>
                 );
               })}
@@ -675,52 +560,53 @@ export default function SeatSelection({ booking, setBooking, pushToast, toasts }
           </div>
 
           {/* Seat legend stays visible above the horizontally scrolling map */}
-          <div role="group" aria-label="Chú giải sơ đồ ghế" className="mb-4 w-[calc(100%-2rem)] max-w-4xl rounded-xl border border-white/10 px-3 py-2.5">
-            <div className="grid grid-cols-2 min-[480px]:grid-cols-3 lg:flex lg:flex-wrap lg:items-center lg:justify-center gap-x-5 gap-y-2.5 select-none">
-              {/* 1. Thường */}
-              <div className="flex items-center gap-2">
-                <div className="w-4 h-4 rounded bg-[#16141D] border border-[#443850] shrink-0" />
-                <span className="text-zinc-300 font-medium text-[11px] sm:text-xs">Thường</span>
-              </div>
-
-              {/* 2. VIP */}
-              <div className="flex items-center gap-2">
-                <div className="w-4 h-4 rounded bg-[#241A12] border border-[#F59E0B] shrink-0" />
-                <span className="text-zinc-300 font-medium text-[11px] sm:text-xs">VIP</span>
-              </div>
-
-              {/* 3. Couple */}
-              <div className="flex items-center gap-2">
-                <div className="w-4 h-4 rounded bg-[#26121F] border border-[#EC4899] shrink-0" />
-                <span className="text-zinc-300 font-medium text-[11px] sm:text-xs">Ghế đôi</span>
-              </div>
-
-              {/* 4. Đang chọn */}
-              <div className="flex items-center gap-2">
-                <div className="w-4 h-4 rounded bg-[#0EA1CF] border border-[#0EA1CF] shadow-[0_0_8px_rgba(14,161,207,0.5)] shrink-0" />
-                <span className="text-sky-400 font-bold text-[11px] sm:text-xs">Đang chọn</span>
-              </div>
-
-              {/* 5. Đang giữ tạm */}
-              <div className="flex items-center gap-2">
-                <div className="w-4 h-4 rounded bg-purple-950 border border-purple-500/80 shadow-[0_0_6px_rgba(168,85,247,0.4)] shrink-0" />
-                <span className="text-purple-300 font-bold text-[11px] sm:text-xs">Đang giữ tạm</span>
-              </div>
-
-              {/* 6. Đã bán */}
-              <div className="flex items-center gap-2">
-                <div className="w-4 h-4 rounded bg-[#1E1E24] border border-zinc-700 flex items-center justify-center text-zinc-500 shrink-0">
-                  <svg className="w-2.5 h-2.5" fill="currentColor" viewBox="0 0 24 24">
-                    <path fillRule="evenodd" d="M12 1.5a5.25 5.25 0 00-5.25 5.25v3a3 3 0 00-3 3v6.75a3 3 0 003 3h10.5a3 3 0 003-3v-6.75a3 3 0 00-3-3v-3c0-2.9-2.35-5.25-5.25-5.25zm3.75 8.25v-3a3.75 3.75 0 10-7.5 0v3h7.5z" clipRule="evenodd" />
-                  </svg>
+          <div role="group" aria-label="Chú giải sơ đồ ghế" className="mb-4 w-[calc(100%-2rem)] max-w-4xl px-2 py-1.5">
+            <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2.5 select-none">
+              {/* Group 1: Seat types */}
+              <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+                <div className="flex items-center gap-2">
+                  <div className="w-4 h-4 rounded bg-[#1C1926] border border-zinc-500/80 shrink-0" />
+                  <span className="text-zinc-300 font-medium text-[11px] sm:text-xs">Thường</span>
                 </div>
-                <span className="text-zinc-400 font-medium text-[11px] sm:text-xs">Đã bán</span>
+
+                <div className="flex items-center gap-2">
+                  <div className="w-4 h-4 rounded bg-[#241A12] border border-[#F59E0B] shrink-0" />
+                  <span className="text-zinc-300 font-medium text-[11px] sm:text-xs">VIP</span>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <div className="w-4 h-4 rounded bg-[#26121F] border border-[#EC4899] shrink-0" />
+                  <span className="text-zinc-300 font-medium text-[11px] sm:text-xs">Ghế đôi</span>
+                </div>
               </div>
 
-              {/* 7. Không được chọn */}
-              <div className="flex items-center gap-2 col-span-2 min-[480px]:col-span-1">
-                <div className="w-4 h-4 rounded bg-transparent border border-dashed border-zinc-500/70 shrink-0" />
-                <span className="text-zinc-400 font-medium text-[11px] sm:text-xs">Không được chọn</span>
+              <span aria-hidden="true" className="hidden lg:block w-px h-3.5 bg-white/12" />
+
+              {/* Group 2: Seat statuses */}
+              <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+                <div className="flex items-center gap-2">
+                  <div className="w-4 h-4 rounded bg-[#0EA1CF] border border-[#0EA1CF] shadow-[0_0_8px_rgba(14,161,207,0.45)] shrink-0" />
+                  <span className="text-zinc-400 font-medium text-[11px] sm:text-xs">Đang chọn</span>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <div className="w-4 h-4 rounded bg-purple-950/60 border border-purple-500/45 shrink-0" />
+                  <span className="text-zinc-400 font-medium text-[11px] sm:text-xs">Đang giữ</span>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <div className="w-4 h-4 rounded bg-[#1E1E24] border border-zinc-700 flex items-center justify-center text-zinc-500 shrink-0">
+                    <svg className="w-2.5 h-2.5" fill="currentColor" viewBox="0 0 24 24">
+                      <path fillRule="evenodd" d="M12 1.5a5.25 5.25 0 00-5.25 5.25v3a3 3 0 00-3 3v6.75a3 3 0 003 3h10.5a3 3 0 003-3v-6.75a3 3 0 00-3-3v-3c0-2.9-2.35-5.25-5.25-5.25zm3.75 8.25v-3a3.75 3.75 0 10-7.5 0v3h7.5z" clipRule="evenodd" />
+                    </svg>
+                  </div>
+                  <span className="text-zinc-400 font-medium text-[11px] sm:text-xs">Đã bán</span>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <div className="w-4 h-4 rounded bg-transparent border border-dashed border-zinc-500/70 shrink-0" />
+                  <span className="text-zinc-400 font-medium text-[11px] sm:text-xs">Không thể chọn</span>
+                </div>
               </div>
             </div>
           </div>

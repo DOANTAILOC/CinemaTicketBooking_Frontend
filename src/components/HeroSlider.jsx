@@ -11,34 +11,6 @@ import 'swiper/css';
 import 'swiper/css/navigation';
 import 'swiper/css/pagination';
 
-// Helper to truncate text at punctuation marks (comma, dot, etc.) to avoid bad cuts
-const truncateDescription = (text, maxLength = 150) => {
-  if (!text || text.length <= maxLength) return text;
-  const truncated = text.substring(0, maxLength);
-  
-  // Tìm vị trí dấu chấm, dấu phẩy, dấu chấm hỏi, chấm than hoặc chấm phẩy cuối cùng
-  const lastPunctuation = Math.max(
-    truncated.lastIndexOf('.'),
-    truncated.lastIndexOf(','),
-    truncated.lastIndexOf('?'),
-    truncated.lastIndexOf('!'),
-    truncated.lastIndexOf(';')
-  );
-  
-  // Chỉ cắt tại dấu câu nếu dấu câu đó không nằm quá gần đầu chuỗi (ví dụ: tối thiểu là 60 ký tự)
-  if (lastPunctuation > 60) {
-    return truncated.substring(0, lastPunctuation).trim() + '...';
-  }
-  
-  // Fallback: cắt tại khoảng trắng cuối cùng
-  const lastSpace = truncated.lastIndexOf(' ');
-  if (lastSpace > 0) {
-    return truncated.substring(0, lastSpace) + '...';
-  }
-  
-  return truncated + '...';
-};
-
 export default function HeroSlider({ movies }) {
   const navigate = useNavigate();
   const { openTrailer } = useTrailerStore();
@@ -120,7 +92,7 @@ export default function HeroSlider({ movies }) {
         autoplay={{ delay: 20000, disableOnInteraction: false }}
         onSwiper={(swiper) => (mainSwiperRef.current = swiper)}
         onSlideChange={handleSlideChange}
-        className="w-full h-[56.25vw] md:h-[520px] hero-swiper"
+        className="w-full h-[56.25vw] md:h-[500px] hero-swiper"
       >
         {sortedFeaturedMovies.map((movie, index) => {
           const videoId = getVideoId(movie.trailerUrl);
@@ -137,19 +109,22 @@ export default function HeroSlider({ movies }) {
             <SwiperSlide key={movie.id} className="relative w-full h-full group">
               {/* YouTube Video Background (Desktop only) */}
               <div className="hidden md:block absolute inset-0 w-full h-full overflow-hidden pointer-events-none select-none bg-black">
-                {/* Backdrop poster image: covers the iframe during initial 1.8s buffering so YouTube UI controls stay completely hidden */}
+                {/* Backdrop poster image: covers the iframe during initial buffering so YouTube UI controls stay completely hidden */}
                 <img
                   src={youtubeThumbnail}
                   alt=""
-                  onError={(e) => { e.currentTarget.src = youtubeThumbnailFallback; }}
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = youtubeThumbnailFallback;
+                  }}
                   className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 scale-[1.05] z-10 ${
-                    index === activeIndex && isVideoReady ? 'opacity-0' : 'opacity-85'
+                    videoId && index === activeIndex && isVideoReady ? 'opacity-0' : 'opacity-85'
                   }`}
                 />
 
-                {index === activeIndex && (
+                {index === activeIndex && videoId && (
                   <iframe
-                    className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-[120%] md:w-[100vw] md:h-[56.25vw] md:min-h-[100vh] md:min-w-[177.77vh] scale-[1.45] transition-opacity duration-1000 pointer-events-none select-none z-0 ${
+                    className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-[120%] md:w-[100vw] md:h-[56.25vw] md:min-h-[100vh] md:min-w-[177.77vh] scale-[1.18] transition-opacity duration-1000 pointer-events-none select-none z-0 ${
                       isVideoReady ? 'opacity-85' : 'opacity-0'
                     }`}
                     src={`${embedUrl}?autoplay=1&mute=1&controls=0&loop=1&playlist=${videoId}&playsinline=1&enablejsapi=1&showinfo=0&rel=0&iv_load_policy=3&modestbranding=1&disablekb=1&fs=0&autohide=1&cc_load_policy=0`}
@@ -167,82 +142,88 @@ export default function HeroSlider({ movies }) {
                 <img
                   src={youtubeThumbnail}
                   alt=""
-                  onError={(e) => { e.currentTarget.src = youtubeThumbnailFallback; }}
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = youtubeThumbnailFallback;
+                  }}
                   className="w-full h-full object-cover opacity-90 scale-[1.05]"
                 />
               </div>
 
               {/* Clickable trailer background overlay */}
               <div
-                onClick={() => openTrailer(movie.trailerUrl)}
-                className="absolute inset-0 cursor-pointer z-10"
-                title="Click để xem trailer"
+                onClick={videoId ? () => openTrailer(movie.trailerUrl) : undefined}
+                className={`absolute inset-0 z-10 ${videoId ? 'cursor-pointer' : ''}`}
+                title={videoId ? 'Click để xem trailer' : undefined}
               >
                 {/* Dark Overlays for Text Contrast */}
-                <div className="hidden md:block absolute inset-0 bg-gradient-to-r from-bg-dark via-bg-dark/35 to-transparent" />
-                <div className="absolute inset-0 bg-gradient-to-t from-bg-dark/85 via-bg-dark/20 to-transparent" />
+                <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-bg-dark/80 via-bg-dark/25 to-transparent" />
+                <div className="hidden md:block absolute inset-0 bg-gradient-to-r from-bg-dark/55 via-transparent to-transparent" />
+                <div className="absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-bg-dark via-bg-dark/70 to-transparent" />
               </div>
 
               {/* Content Overlay */}
-              <div className="max-w-7xl mx-auto px-4 h-full flex items-end justify-center pb-3 md:pb-0 md:items-center md:justify-start relative z-20 pointer-events-none w-full">
-                <div className="max-w-2xl text-center md:text-left flex flex-col items-center md:items-start pointer-events-auto">
-                  <h1 className="text-[16px] sm:text-[20px] md:text-[38px] lg:text-heading1 text-text-main font-bold mb-1.5 md:mb-4 leading-tight line-clamp-1">
-                    {movie.title}
-                  </h1>
-
-                  {/* Metadata Row: Outlined Capsule Badges (IMDb/Rating, Age, Year, Duration) */}
-                  <div className="flex flex-wrap items-center justify-center md:justify-start gap-1.5 md:gap-3 mb-3 md:mb-6 text-[10px] md:text-body3">
-                    {/* Rating capsule */}
-                    {movie.rating > 0 && (
-                      <span className="border border-zinc-700 bg-zinc-900/60 px-2 py-0.5 rounded text-gold font-bold">
-                        ★ {movie.rating}
-                      </span>
+              <div className="max-w-7xl mx-auto px-4 h-full flex items-end justify-center pb-4 md:pb-7 md:items-end md:justify-start relative z-20 pointer-events-none w-full">
+                <div className="max-w-xl text-center md:text-left flex flex-col items-center md:items-start pointer-events-auto">
+                  <div className="flex items-center justify-center md:justify-start gap-2.5 mb-2 max-w-full">
+                    {index === activeIndex ? (
+                      <h1 className="text-[18px] sm:text-[22px] md:text-4xl lg:text-[42px] text-text-main font-extrabold tracking-tight leading-tight line-clamp-1">
+                        {movie.title}
+                      </h1>
+                    ) : (
+                      <h2 className="text-[18px] sm:text-[22px] md:text-4xl lg:text-[42px] text-text-main font-extrabold tracking-tight leading-tight line-clamp-1">
+                        {movie.title}
+                      </h2>
                     )}
-                    {/* Age rating capsule */}
                     {movie.ageRating && (
-                      <AgeRatingTag rating={movie.ageRating} variant="hero" className="border-zinc-700 bg-zinc-900/60 px-2" />
+                      <AgeRatingTag rating={movie.ageRating} variant="hero" className="border-zinc-700 bg-zinc-900/70 px-1.5 shrink-0" />
                     )}
-                    {/* Duration capsule */}
-                    <span className="border border-zinc-700 bg-zinc-900/60 px-2 py-0.5 rounded text-text-sub2 font-bold">
-                      {movie.duration} phút
-                    </span>
                   </div>
 
-                  <p className="hidden md:line-clamp-2 text-body2 text-text-sub2 mb-6 leading-relaxed">
-                    {truncateDescription(movie.description, 150)}
-                  </p>
+                  {/* Single Compact Metadata Line */}
+                  <div className="flex flex-wrap items-center justify-center md:justify-start gap-x-2 gap-y-1 mb-3.5 md:mb-4 text-[11px] md:text-xs font-medium text-zinc-300">
+                    {Number(movie.rating) > 0 && (
+                      <>
+                        <span className="text-gold font-bold tabular-nums">★ {Number(movie.rating).toFixed(1)}</span>
+                        <span className="text-zinc-500">·</span>
+                      </>
+                    )}
+                    <span>{movie.duration} phút</span>
+                    {movie.genre?.length > 0 && (
+                      <>
+                        <span className="text-zinc-500">·</span>
+                        <span>{movie.genre.slice(0, 2).join(', ')}</span>
+                      </>
+                    )}
+                  </div>
 
-                  <div className="flex items-center space-x-3">
+                  <div className="flex items-center space-x-2.5 sm:space-x-3">
                     <button
                       onClick={() => handleBooking(movie.id)}
-                      className="bg-cta text-text-main text-[11px] sm:text-xs md:text-sm font-bold font-google-sans px-4 h-8 md:px-6 md:h-11 flex items-center justify-center rounded hover:bg-opacity-90 transition-colors uppercase cursor-pointer"
+                      className="bg-cta text-text-main text-[11px] sm:text-xs md:text-sm font-bold font-google-sans px-4 h-8 md:px-6 md:h-10 flex items-center justify-center rounded hover:bg-opacity-90 transition-colors uppercase cursor-pointer"
                     >
                       Mua vé
                     </button>
-                    <button
-                      onClick={() => navigate(`/movies/${movie.id}`)}
-                      className="border border-zinc-500 text-text-sub2 text-[11px] sm:text-xs md:text-sm font-bold font-google-sans px-4 h-8 md:px-6 md:h-11 flex items-center justify-center rounded hover:bg-white hover:text-text-main hover:bg-white/5 transition-all uppercase cursor-pointer"
-                    >
-                      Chi tiết
-                    </button>
-                    {/* Play Button next to Chi tiết */}
                     {videoId && (
                       <button
+                        type="button"
                         onClick={() => openTrailer(movie.trailerUrl)}
-                        className="w-8 h-8 md:w-11 md:h-11 flex items-center justify-center bg-transparent border-none p-0 hover:scale-105 active:scale-95 transition-all cursor-pointer flex-shrink-0"
+                        className="border border-white/20 bg-white/10 backdrop-blur-sm text-white text-[11px] sm:text-xs md:text-sm font-bold font-google-sans px-3.5 h-8 md:px-5 md:h-10 flex items-center justify-center gap-1.5 rounded hover:bg-white/20 hover:border-white/40 transition-all uppercase cursor-pointer"
                         title="Xem trailer"
                       >
-                        <svg className="w-full h-full" viewBox="0 0 24 24">
-                          <path
-                            fill="#E4E4E7"
-                            fillRule="evenodd"
-                            clipRule="evenodd"
-                            d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm-2.5 7.5l7.5 4.5-7.5 4.5v-9z"
-                            className="hover:fill-white transition-colors"
-                          />
+                        <svg className="w-3.5 h-3.5 md:w-4 md:h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M8 5v14l11-7z" />
                         </svg>
+                        <span>Trailer</span>
                       </button>
                     )}
+                    <button
+                      onClick={() => navigate(`/movies/${movie.id}`)}
+                      className="text-zinc-300 hover:text-white text-xs md:text-sm font-semibold px-2 h-8 md:h-10 flex items-center gap-1 transition-colors cursor-pointer"
+                    >
+                      <span>Chi tiết</span>
+                      <span aria-hidden="true">→</span>
+                    </button>
                   </div>
                 </div>
               </div>
@@ -252,14 +233,16 @@ export default function HeroSlider({ movies }) {
       </Swiper>
 
       {/* 2. Bottom Sliding Posters: Trending List below the Banner */}
-      <div className="max-w-7xl mx-auto px-4 py-8 relative">
-        <div className="flex justify-between items-center mb-6">
+      <div className="max-w-7xl mx-auto px-4 pt-5 pb-6 relative">
+        <div className="flex justify-between items-center mb-4">
           <SectionHeading>Trending</SectionHeading>
 
           {/* Thumbnails Navigation Arrows */}
           <div className="flex space-x-2">
             <button
-              onClick={() => thumbsSwiperRef.current?.slidePrev()}
+              type="button"
+              aria-label="Phim trước"
+              onClick={() => goToSlide((activeIndex - 1 + sortedFeaturedMovies.length) % sortedFeaturedMovies.length)}
               className="w-10 h-10 rounded-full border border-[#333333] hover:border-cta hover:text-cta flex items-center justify-center transition-all cursor-pointer text-text-sub1"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -267,7 +250,9 @@ export default function HeroSlider({ movies }) {
               </svg>
             </button>
             <button
-              onClick={() => thumbsSwiperRef.current?.slideNext()}
+              type="button"
+              aria-label="Phim tiếp theo"
+              onClick={() => goToSlide((activeIndex + 1) % sortedFeaturedMovies.length)}
               className="w-10 h-10 rounded-full border border-[#333333] hover:border-cta hover:text-cta flex items-center justify-center transition-all cursor-pointer text-text-sub1"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

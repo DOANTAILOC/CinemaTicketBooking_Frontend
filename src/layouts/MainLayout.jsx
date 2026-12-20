@@ -7,10 +7,36 @@ import { getAllMovies } from '../services/movieService';
 import { PORTFOLIO_DEMO } from '../services/apiConfig';
 import { Search, Bell, CircleUser, ChevronDown, Menu, X, History, LogOut, LayoutDashboard, MapPin, Phone, Mail, Clock } from 'lucide-react';
 
+const NOTIFICATIONS = [
+  {
+    id: 'promo-combo',
+    title: 'Ưu đãi Combo Đôi cuối tuần',
+    desc: 'Tiết kiệm ngay khi đặt kèm bắp nước cùng vé xem phim.',
+    to: '/events',
+    time: 'Hôm nay',
+  },
+  {
+    id: 'new-schedule',
+    title: 'Đã mở lịch chiếu mới',
+    desc: 'Khám phá các suất chiếu tối và cuối tuần vừa được cập nhật.',
+    to: '/movies',
+    time: '2 giờ trước',
+  },
+  {
+    id: 'u22-offer',
+    title: 'Giá vé ưu đãi cho thành viên U22',
+    desc: 'Chọn loại vé U22 ở bước chọn ghế để áp dụng mức giá ưu đãi.',
+    to: '/booking',
+    time: 'Hôm qua',
+  },
+];
+
 export default function MainLayout() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
   const [isMobileProfileOpen, setIsMobileProfileOpen] = useState(false);
+  const [isNotifOpen, setIsNotifOpen] = useState(false);
+  const [hasUnreadNotif, setHasUnreadNotif] = useState(true);
   const user = useAuthStore((state) => state.user);
   const logout = useAuthStore((state) => state.logout);
   const navigate = useNavigate();
@@ -25,6 +51,7 @@ export default function MainLayout() {
     setSearchOpen(nextState);
     if (nextState) {
       setIsProfileDropdownOpen(false);
+      setIsNotifOpen(false);
     }
     if (nextState && allMovies.length === 0) {
       try {
@@ -147,10 +174,58 @@ export default function MainLayout() {
             </button>
 
             {/* Notification Bell (Desktop only) */}
-            <button className="hidden md:flex items-center justify-center w-9 h-9 text-text-sub3 hover:text-text-main transition-colors relative cursor-pointer">
-              <Bell className="w-5 h-5" />
-              <span className="absolute top-2 right-2 w-2 h-2 bg-cta rounded-full"></span>
-            </button>
+            <div className="relative hidden md:block">
+              <button
+                type="button"
+                aria-label="Thông báo"
+                aria-expanded={isNotifOpen}
+                onClick={() => {
+                  const nextState = !isNotifOpen;
+                  setIsNotifOpen(nextState);
+                  if (nextState) {
+                    setSearchOpen(false);
+                    setIsProfileDropdownOpen(false);
+                    setHasUnreadNotif(false);
+                  }
+                }}
+                className={`flex items-center justify-center w-9 h-9 rounded-full transition-colors relative cursor-pointer ${
+                  isNotifOpen ? 'text-cta bg-zinc-900' : 'text-text-sub3 hover:text-text-main'
+                }`}
+              >
+                <Bell className="w-5 h-5" />
+                {hasUnreadNotif && (
+                  <span className="absolute top-2 right-2 w-2 h-2 bg-cta rounded-full"></span>
+                )}
+              </button>
+
+              {isNotifOpen && (
+                <>
+                  <div className="fixed inset-0 z-40" onClick={() => setIsNotifOpen(false)}></div>
+                  <div className="absolute right-0 mt-2.5 w-80 bg-zinc-900 border border-zinc-800 rounded-xl shadow-2xl overflow-hidden z-50 animate-slide-down text-left">
+                    <div className="flex items-center justify-between px-4 py-3 border-b border-zinc-800">
+                      <span className="text-sm font-bold text-white">Thông báo</span>
+                      <span className="text-[11px] text-zinc-500">Mới nhất</span>
+                    </div>
+                    <div className="divide-y divide-zinc-800/80">
+                      {NOTIFICATIONS.map((item) => (
+                        <Link
+                          key={item.id}
+                          to={item.to}
+                          onClick={() => setIsNotifOpen(false)}
+                          className="block px-4 py-3 hover:bg-zinc-800/70 transition-colors"
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <p className="text-xs font-semibold text-zinc-100 leading-snug">{item.title}</p>
+                            <span className="text-[10px] text-zinc-500 shrink-0">{item.time}</span>
+                          </div>
+                          <p className="text-[11px] text-zinc-400 mt-1 leading-relaxed">{item.desc}</p>
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
 
             {/* Vertical Divider (Desktop only) */}
             <span className="hidden md:block h-5 w-px bg-zinc-800"></span>
@@ -165,6 +240,7 @@ export default function MainLayout() {
                       setIsProfileDropdownOpen(nextState);
                       if (nextState) {
                         setSearchOpen(false);
+                        setIsNotifOpen(false);
                       }
                     }}
                     className={`transition-colors cursor-pointer flex items-center justify-center h-9 space-x-2 text-body3 font-bold ${isProfileDropdownOpen ? 'text-cta' : 'text-text-sub1 hover:text-text-main'}`}

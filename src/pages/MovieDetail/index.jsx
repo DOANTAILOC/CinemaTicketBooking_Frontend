@@ -361,7 +361,7 @@ export default function MovieDetail() {
 
   const mockFormats = Object.values(SHOWTIMES.reduce((formats, showtime) => {
     const name = `${showtime.format} ${showtime.lang}`;
-    formats[name] ??= { name, times: [] };
+    formats[name] ??= { name, format: showtime.format, lang: showtime.lang, times: [] };
     formats[name].times.push(showtime);
     return formats;
   }, {}));
@@ -391,6 +391,8 @@ export default function MovieDetail() {
       if (!groups[formatLabel]) {
         groups[formatLabel] = {
           name: formatLabel,
+          format,
+          lang,
           price: isImax ? '140.000đ' : (is3D ? '110.000đ' : '85.000đ'),
           times: []
         };

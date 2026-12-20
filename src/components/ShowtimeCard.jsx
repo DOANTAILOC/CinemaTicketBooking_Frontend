@@ -1,29 +1,34 @@
 export default function ShowtimeCard({ id, showtime, selected, onSelect }) {
-  const { start, end, available } = showtime;
+  const { start, available } = showtime;
   const soldOut = available === 0;
   const lowAvailability = Number.isInteger(available) && available > 0 && available <= 20;
-  const availabilityLabel = soldOut ? 'Hết ghế'
-    : Number.isInteger(available) && available > 0 ? `Còn ${available} ghế`
-      : 'Chưa rõ số ghế';
 
   return (
-    <button
-      id={id}
-      type="button"
-      aria-pressed={selected}
-      disabled={soldOut}
-      onClick={onSelect}
-      className={`flex min-h-16 min-w-0 flex-col justify-center gap-1 rounded-xl border px-3 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0EA1CF] disabled:cursor-not-allowed disabled:opacity-60 ${
-        selected ? 'border-[#0EA1CF] bg-sky-950/50' : 'border-white/10 bg-zinc-900/60 enabled:hover:border-[#0EA1CF] enabled:hover:bg-zinc-800'
-      }`}
-    >
-      <span className="flex flex-wrap items-baseline gap-x-1.5 text-zinc-300 tabular-nums">
-        <span className="text-base leading-tight font-bold text-white">{start}</span>
-        {end && <span className="text-[11px]">– {end}</span>}
-      </span>
-      <span className={`text-xs font-medium ${lowAvailability ? 'text-amber-300' : 'text-zinc-300'}`}>
-        {availabilityLabel}
-      </span>
-    </button>
+    <div className="inline-flex flex-col items-center gap-1">
+      <button
+        id={id}
+        type="button"
+        aria-pressed={selected}
+        disabled={soldOut}
+        onClick={onSelect}
+        className={`inline-flex min-w-[76px] items-center justify-center rounded-xl border px-3.5 py-2 text-sm tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0EA1CF] disabled:cursor-not-allowed disabled:opacity-60 ${
+          selected ? 'border-[#0EA1CF] bg-sky-950/50' : 'border-white/10 bg-zinc-900/60 enabled:hover:border-[#0EA1CF] enabled:hover:bg-zinc-800'
+        }`}
+      >
+        <span className={soldOut ? 'font-semibold text-zinc-400' : 'font-bold text-white'}>
+          {start}
+        </span>
+      </button>
+      {lowAvailability && (
+        <span className="text-[11px] leading-none font-medium text-amber-300 tabular-nums">
+          Còn {available} ghế
+        </span>
+      )}
+      {soldOut && (
+        <span className="text-[11px] leading-none font-medium text-zinc-500">
+          Hết ghế
+        </span>
+      )}
+    </div>
   );
 }

@@ -1,18 +1,16 @@
 import { useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Swiper, SwiperSlide } from 'swiper/react';
-import { Autoplay, Navigation, Pagination } from 'swiper/modules';
+import { Autoplay, Pagination } from 'swiper/modules';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { preventOrphan } from '../utils/textUtils';
 
 import 'swiper/css';
-import 'swiper/css/navigation';
 import 'swiper/css/pagination';
 
 export default function EventSwiper({ events = [] }) {
   const navigate = useNavigate();
-  const prevRef = useRef(null);
-  const nextRef = useRef(null);
+  const swiperRef = useRef(null);
 
   if (!events || events.length === 0) {
     return (
@@ -23,38 +21,44 @@ export default function EventSwiper({ events = [] }) {
   }
 
   return (
-    <div className="relative group/swiper">
+    <div className="relative group/swiper event-swiper">
       {/* Custom Navigation Arrows */}
-      <button
-        ref={prevRef}
-        className="absolute -left-4 top-1/3 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-zinc-900/90 border border-zinc-700 text-white flex items-center justify-center shadow-2xl opacity-0 group-hover/swiper:opacity-100 transition-all duration-300 hover:bg-cta hover:border-cta cursor-pointer disabled:opacity-0"
-        aria-label="Sự kiện trước"
-      >
-        <ChevronLeft className="w-5 h-5" />
-      </button>
+      {events.length > 1 && (
+        <>
+          <button
+            type="button"
+            onClick={() => swiperRef.current?.slidePrev()}
+            className="absolute left-2 top-[38%] -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-zinc-950/85 border border-zinc-700 text-white flex items-center justify-center shadow-2xl opacity-90 md:opacity-0 md:group-hover/swiper:opacity-100 transition-all duration-300 hover:bg-cta hover:border-cta cursor-pointer"
+            aria-label="Sự kiện trước"
+          >
+            <ChevronLeft className="w-5 h-5" />
+          </button>
 
-      <button
-        ref={nextRef}
-        className="absolute -right-4 top-1/3 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-zinc-900/90 border border-zinc-700 text-white flex items-center justify-center shadow-2xl opacity-0 group-hover/swiper:opacity-100 transition-all duration-300 hover:bg-cta hover:border-cta cursor-pointer disabled:opacity-0"
-        aria-label="Sự kiện kế tiếp"
-      >
-        <ChevronRight className="w-5 h-5" />
-      </button>
+          <button
+            type="button"
+            onClick={() => swiperRef.current?.slideNext()}
+            className="absolute right-2 top-[38%] -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-zinc-950/85 border border-zinc-700 text-white flex items-center justify-center shadow-2xl opacity-90 md:opacity-0 md:group-hover/swiper:opacity-100 transition-all duration-300 hover:bg-cta hover:border-cta cursor-pointer"
+            aria-label="Sự kiện kế tiếp"
+          >
+            <ChevronRight className="w-5 h-5" />
+          </button>
+        </>
+      )}
 
       {/* Swiper Container */}
       <Swiper
-        modules={[Autoplay, Navigation, Pagination]}
-        autoplay={{
+        modules={[Autoplay, Pagination]}
+        autoplay={events.length > 1 ? {
           delay: 3500,
           disableOnInteraction: false,
           pauseOnMouseEnter: true,
-        }}
-        loop={events.length > 1}
+        } : false}
+        pagination={events.length > 1 ? { clickable: true } : false}
+        loop={events.length > 3}
         spaceBetween={20}
         slidesPerView={1}
-        onBeforeInit={(swiper) => {
-          swiper.params.navigation.prevEl = prevRef.current;
-          swiper.params.navigation.nextEl = nextRef.current;
+        onSwiper={(swiper) => {
+          swiperRef.current = swiper;
         }}
         breakpoints={{
           640: {
@@ -66,7 +70,7 @@ export default function EventSwiper({ events = [] }) {
             spaceBetween: 24,
           },
         }}
-        className="w-full !pb-2"
+        className="w-full !pb-9"
       >
         {events.map((item) => (
           <SwiperSlide key={item.id}>
@@ -100,6 +104,19 @@ export default function EventSwiper({ events = [] }) {
           </SwiperSlide>
         ))}
       </Swiper>
+
+      <style>{`
+        .event-swiper .swiper-pagination-bullet {
+          background: #52525b;
+          opacity: 1;
+          transition: width 0.2s, background-color 0.2s;
+        }
+        .event-swiper .swiper-pagination-bullet-active {
+          background: #CF0F47;
+          width: 18px;
+          border-radius: 9999px;
+        }
+      `}</style>
     </div>
   );
 }

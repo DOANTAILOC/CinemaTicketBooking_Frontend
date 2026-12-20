@@ -37,6 +37,12 @@ export default function BookingSummary({ booking, step, onBack, onNext, canNext,
     return days[dateObj.getDay()];
   };
 
+  const formatShowtimeRange = (start, end) => {
+    if (!start) return '';
+    if (!end) return start;
+    return `${start} – ${end}`;
+  };
+
   return (
     <>
       {/* Desktop Sidebar (hidden on mobile) */}
@@ -90,19 +96,29 @@ export default function BookingSummary({ booking, step, onBack, onNext, canNext,
 
                 <div className="h-4" />
 
-                {/* Row 2: Cinema - Room */}
+                {/* Row 2: Location (Cinema - Room) */}
                 {showtime ? (
-                  <div className="text-zinc-300 text-sm font-semibold mb-1 text-left">
-                    SO MOVING Cinema - <span className="text-white uppercase">{showtime.room || 'RAP 3'}</span>
+                  <div className="text-zinc-300 text-sm font-semibold mb-1.5 text-left">
+                    SO MOVING Cinema - <span className="text-white font-bold">{showtime.room || 'Phòng chiếu'}</span>
                   </div>
                 ) : (
                   <div className="text-zinc-550 text-sm italic mb-1 text-left">Chưa chọn suất chiếu</div>
                 )}
 
-                {/* Row 3: Showtime formatted detail */}
-                {showtime && date && (
-                  <div className="text-zinc-450 text-xs mb-3 text-left">
-                    Suất: <span className="font-bold text-white text-sm">{showtime.start}</span> - {getFullDayLabel(date.dateObj)}, {date.dateLabel}/{date.dateObj.getFullYear()}
+                {/* Row 3: Time & Date */}
+                {showtime && (
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs mb-3 text-left">
+                    <span className="font-bold text-white text-sm tabular-nums">
+                      {formatShowtimeRange(showtime.start, showtime.end)}
+                    </span>
+                    {date && (
+                      <>
+                        <span className="text-zinc-600">|</span>
+                        <span className="text-zinc-400">
+                          {getFullDayLabel(date.dateObj)}, {date.dateLabel}/{date.dateObj.getFullYear()}
+                        </span>
+                      </>
+                    )}
                   </div>
                 )}
 
@@ -196,7 +212,7 @@ export default function BookingSummary({ booking, step, onBack, onNext, canNext,
             className="flex-1 py-3 rounded-xl border border-zinc-700/60 text-sm font-semibold transition-all cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed text-center"
             style={{
               borderColor: step === 1 ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.12)',
-              color: step === 1 ? '#555' : '#CF0F47',
+              color: step === 1 ? '#555' : '#fff',
               background: 'transparent',
             }}
           >
@@ -298,7 +314,7 @@ export default function BookingSummary({ booking, step, onBack, onNext, canNext,
               className="px-4 py-2 rounded-xl border border-zinc-700/60 text-xs font-semibold cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
               style={{
                 borderColor: step === 1 ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.12)',
-                color: step === 1 ? '#555' : '#CF0F47',
+                color: step === 1 ? '#555' : '#fff',
                 background: 'transparent',
               }}
             >

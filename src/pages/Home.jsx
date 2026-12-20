@@ -1,5 +1,6 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { getNowShowing, getComingSoon, updateSpecialList } from '../services/movieService';
 import { getAllEvents } from '../services/eventService';
 import HeroSlider from '../components/HeroSlider';
@@ -56,6 +57,8 @@ export default function Home() {
   const [error, setError] = useState(null);
   const [activeTab, setActiveTab] = useState('now-showing');
   const [recommendedIndex, setRecommendedIndex] = useState(0);
+  const [isRecPaused, setIsRecPaused] = useState(false);
+  const touchStartXRef = useRef(null);
 
   const fetchData = async () => {
     setLoading(true);
@@ -87,22 +90,24 @@ export default function Home() {
   // Lấy danh sách phim đề xuất từ "now-showing" (CHỈ lấy các phim có điểm đánh giá rating > 0)
   const recommendedPool = useMemo(() => {
     if (!nowShowing || nowShowing.length === 0) return [];
-
-    // Chỉ lọc các phim thực sự đã có điểm đánh giá > 0 và sắp xếp giảm dần theo điểm rating
     return nowShowing
       .filter((m) => Number(m.rating) > 0)
       .sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0))
       .slice(0, 4);
   }, [nowShowing]);
 
-  const activeRecommended = recommendedPool[recommendedIndex] || null;
+  const safeRecIndex = recommendedPool.length > 0 ? recommendedIndex % recommendedPool.length : 0;
+  const activeRecommended = recommendedPool[safeRecIndex] || null;
 
-  // Lấy các phim đề cử khác trong pool (trừ phim đang active) để hiển thị ở dưới
-  const otherRecommendations = recommendedPool.filter((_, idx) => idx !== recommendedIndex);
+  // Hàm chuyển đề xuất trước/tiếp theo
+  const handlePrevRecommendation = () => {
+    if (recommendedPool.length > 1) {
+      setRecommendedIndex((prev) => (prev - 1 + recommendedPool.length) % recommendedPool.length);
+    }
+  };
 
-  // Hàm chuyển đề xuất tiếp theo
   const handleNextRecommendation = () => {
-    if (recommendedPool.length > 0) {
+    if (recommendedPool.length > 1) {
       setRecommendedIndex((prev) => (prev + 1) % recommendedPool.length);
     }
   };
@@ -110,10 +115,10 @@ export default function Home() {
   // Hàm lấy lý do đề xuất phim cá nhân hóa
   const getRecommendationReason = (movie) => {
     if (!movie) return '';
-    const mainGenre = movie.genre && movie.genre.length > 0 ? movie.genre[0] : '';
     const ratingNum = Number(movie.rating) || 0;
+    const mainGenre = movie.genre && movie.genre.length > 0 ? movie.genre[0] : '';
     if (ratingNum > 0) {
-      return `Dựa trên điểm số cao (${ratingNum}/10) & đánh giá tích cực từ khán giả`;
+      return `Điểm cao ${ratingNum}/10 · Khán giả yêu thích`;
     }
     if (mainGenre) {
       return `Dựa trên xu hướng xem phim thể loại ${mainGenre} được săn đón`;
@@ -121,22 +126,14 @@ export default function Home() {
     return `Dựa trên danh sách phim hot được lựa chọn nhiều nhất`;
   };
 
-  // Hàm chọn một phim cụ thể từ danh sách dưới làm active
-  const handleSelectRecommendation = (movie) => {
-    const idx = recommendedPool.findIndex(m => m.id === movie.id);
-    if (idx !== -1) {
-      setRecommendedIndex(idx);
-    }
-  };
-
-  // Tự động trượt tới phim gợi ý kế tiếp sau mỗi 5 giây
+  // Tự động trượt tới phim gợi ý kế tiếp sau mỗi 5 giây (tạm dừng khi hover)
   useEffect(() => {
-    if (recommendedPool.length === 0) return;
+    if (isRecPaused || recommendedPool.length <= 1) return;
     const timer = setInterval(() => {
       setRecommendedIndex((prev) => (prev + 1) % recommendedPool.length);
     }, 5000);
     return () => clearInterval(timer);
-  }, [recommendedIndex, recommendedPool.length]);
+  }, [isRecPaused, safeRecIndex, recommendedPool.length]);
 
   if (loading) {
     return (
@@ -179,11 +176,8 @@ export default function Home() {
       {/* 1. Hero Slider Section */}
       <HeroSlider movies={nowShowing} />
 
-      {/* Full-width Divider between Trending and Movies */}
-      <div className="w-full border-t border-[#222222] my-12" />
-
       {/* 2. Movies Grid Section */}
-      <section className="max-w-7xl mx-auto px-4 text-left">
+      <section className="max-w-7xl mx-auto px-4 mt-14 md:mt-16 text-left">
         {/* Section Title */}
         <ScrollReveal direction="up">
           <div className="flex items-center space-x-2 mb-6 border-b border-[#222222] pb-4">
@@ -235,18 +229,35 @@ export default function Home() {
         )}
       </section>
 
-      {/* Full-width Divider between Movies and Recommended */}
-      <div className="w-full border-t border-[#222222] my-12" />
-
       {/* 3. Recommended Section */}
-      <section className="max-w-7xl mx-auto px-4 text-left">
+      <section className="max-w-7xl mx-auto px-4 mt-14 md:mt-16 text-left">
         <ScrollReveal direction="up">
           <SectionHeading className="mb-6">Đề xuất cho bạn</SectionHeading>
         </ScrollReveal>
 
         {activeRecommended && (
           <ScrollReveal direction="scale">
-            <div className="relative bg-zinc-900/90 border border-zinc-800 rounded-2xl p-6 md:p-8 flex flex-col justify-between overflow-hidden shadow-2xl backdrop-blur-xl">
+            <div
+              onMouseEnter={() => setIsRecPaused(true)}
+              onMouseLeave={() => setIsRecPaused(false)}
+              onTouchStart={(e) => {
+                setIsRecPaused(true);
+                touchStartXRef.current = e.touches[0]?.clientX ?? null;
+              }}
+              onTouchEnd={(e) => {
+                const startX = touchStartXRef.current;
+                const endX = e.changedTouches[0]?.clientX ?? null;
+                touchStartXRef.current = null;
+                if (startX !== null && endX !== null) {
+                  const dx = endX - startX;
+                  if (Math.abs(dx) > 40) {
+                    if (dx < 0) handleNextRecommendation();
+                    else handlePrevRecommendation();
+                  }
+                }
+              }}
+              className="relative bg-zinc-900/90 border border-zinc-800 rounded-2xl p-4 sm:p-6 md:p-8 flex flex-col justify-between overflow-hidden shadow-2xl backdrop-blur-xl"
+            >
               {/* Movie Banner Cover Background (styled identically to Movie Detail page hero) */}
               <img
                 src={recCoverImage}
@@ -261,18 +272,17 @@ export default function Home() {
               <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-transparent to-zinc-950/30 pointer-events-none" />
 
               {/* Main Content Row */}
-              <div className="relative z-10 flex flex-col lg:flex-row items-center gap-8 lg:gap-12">
+              <div className="relative z-10 flex flex-col lg:flex-row items-center gap-5 sm:gap-7 lg:gap-12">
                 {/* Left 3D Stacked Playing Cards Deck Container */}
-                <div className="relative w-full sm:w-[340px] md:w-[370px] h-[340px] sm:h-[360px] flex-shrink-0 flex items-center justify-start pl-2 sm:pl-4 py-2">
+                <div className="relative w-[240px] sm:w-[310px] md:w-[350px] h-[255px] sm:h-[340px] md:h-[360px] mx-auto lg:mx-0 flex-shrink-0 [--deck-step:24px] sm:[--deck-step:32px]">
                   {recommendedPool.map((movie, idx) => {
-                    const offset = (idx - recommendedIndex + recommendedPool.length) % recommendedPool.length;
+                    const offset = (idx - safeRecIndex + recommendedPool.length) % recommendedPool.length;
                     const isTop = offset === 0;
 
-                    // 3D Deck Card Offset Calculations (Wider shift for easy clicking)
-                    const translateX = offset * 36; // Shift rightward 36px per card
-                    const translateY = offset * 6;  // Downward offset
-                    const scale = 1 - offset * 0.05; // Gentle scaling
-                    const rotate = offset * 4;       // Fan-out angle
+                    // 3D Deck Card Offset Calculations (Responsive step via CSS variable)
+                    const translateY = offset * 5;
+                    const scale = 1 - offset * 0.05;
+                    const rotate = offset * 4;
 
                     return (
                       <div
@@ -280,10 +290,10 @@ export default function Home() {
                         onClick={() => setRecommendedIndex(idx)}
                         style={{
                           zIndex: recommendedPool.length - offset,
-                          transform: `translate3d(${translateX}px, ${translateY}px, 0px) scale(${scale}) rotate(${rotate}deg)`,
+                          transform: `translate3d(calc(${offset} * var(--deck-step)), ${translateY}px, 0px) scale(${scale}) rotate(${rotate}deg)`,
                           transformOrigin: 'bottom left'
                         }}
-                        className={`absolute top-2 left-2 w-[185px] sm:w-[200px] md:w-[210px] aspect-[2/3] rounded-2xl overflow-hidden shadow-2xl transition-all duration-500 ease-out cursor-pointer group/card ${
+                        className={`absolute top-2 left-1 sm:left-2 w-[152px] sm:w-[200px] md:w-[210px] aspect-[2/3] rounded-2xl overflow-hidden shadow-2xl transition-all duration-500 ease-out cursor-pointer group/card ${
                           isTop
                             ? 'border-2 border-cta ring-4 ring-cta/25 shadow-cta/30 opacity-100'
                             : 'border border-zinc-700/70 opacity-80 hover:opacity-100 hover:scale-105 hover:-translate-y-2'
@@ -302,32 +312,49 @@ export default function Home() {
 
                         {/* Age Rating Tag Overlay (Top-Left of Active Top Poster) */}
                         {isTop && movie.ageRating && (
-                          <div className="absolute top-3 left-3 z-20 shadow-md">
+                          <div className="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 z-20 shadow-md">
                             <AgeRatingTag rating={movie.ageRating} />
                           </div>
                         )}
 
-                        {/* Play Icon Hover Overlay for Top Poster */}
-                        {isTop && (
-                          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover/card:opacity-100 flex items-center justify-center transition-opacity duration-300 z-20">
+                        {/* Play Icon Hover Overlay for Top Poster (Desktop) */}
+                        {isTop && movie.trailerUrl && (
+                          <>
+                            <div className="hidden lg:flex absolute inset-0 bg-black/40 opacity-0 group-hover/card:opacity-100 items-center justify-center transition-opacity duration-300 z-20">
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  openTrailer(movie.trailerUrl);
+                                }}
+                                className="w-14 h-14 rounded-full bg-cta text-white flex items-center justify-center shadow-lg hover:scale-110 transition-transform duration-300 cursor-pointer"
+                                title="Xem trailer"
+                                aria-label="Xem trailer"
+                              >
+                                <svg className="w-7 h-7 ml-1" fill="currentColor" viewBox="0 0 24 24">
+                                  <path d="M8 5v14l11-7z" />
+                                </svg>
+                              </button>
+                            </div>
+                            {/* Compact tap-friendly Play button for Mobile/Tablet */}
                             <button
+                              type="button"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 openTrailer(movie.trailerUrl);
                               }}
-                              className="w-14 h-14 rounded-full bg-cta text-white flex items-center justify-center shadow-lg hover:scale-110 transition-transform duration-300 cursor-pointer"
-                              title="Xem trailer"
+                              aria-label="Xem trailer"
+                              className="lg:hidden absolute bottom-2.5 right-2.5 z-20 w-9 h-9 rounded-full bg-cta/95 text-white flex items-center justify-center shadow-lg cursor-pointer"
                             >
-                              <svg className="w-7 h-7 ml-1" fill="currentColor" viewBox="0 0 24 24">
+                              <svg className="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
                                 <path d="M8 5v14l11-7z" />
                               </svg>
                             </button>
-                          </div>
+                          </>
                         )}
 
                         {/* Mini Title Label for Peeking Cards Stacked Underneath */}
                         {!isTop && (
-                          <div className="absolute bottom-2 left-2 right-2 bg-black/80 backdrop-blur-md px-2.5 py-1.5 rounded-lg text-[10px] text-white font-bold truncate border border-white/10 shadow-md">
+                          <div className="absolute bottom-2 left-2 right-2 bg-black/80 backdrop-blur-md px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-lg text-[9px] sm:text-[10px] text-white font-bold truncate border border-white/10 shadow-md">
                             {movie.title}
                           </div>
                         )}
@@ -339,24 +366,23 @@ export default function Home() {
                 {/* Right Side Info & Actions */}
                 <div className="flex-grow flex flex-col justify-between text-left w-full py-1">
                   <div>
-                    {/* Gemini AI Recommendation Badge Container */}
-                    <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-indigo-950/80 via-purple-950/80 to-blue-950/70 border border-indigo-500/40 shadow-lg shadow-indigo-500/15 mb-4 max-w-full">
-                      {/* AI Sparkle Icon (Gemini style) */}
-                      <svg className="w-4 h-4 text-indigo-300 flex-shrink-0 animate-pulse" viewBox="0 0 24 24" fill="currentColor">
+                    {/* Recommendation Reason Badge */}
+                    <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-gradient-to-r from-indigo-950/80 via-purple-950/80 to-blue-950/70 border border-indigo-500/40 shadow-lg shadow-indigo-500/15 mb-3 sm:mb-4 max-w-full">
+                      <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-indigo-300 flex-shrink-0 animate-pulse" viewBox="0 0 24 24" fill="currentColor">
                         <path d="M12 0C12 6.627 6.627 12 0 12C6.627 12 12 17.373 12 24C12 17.373 17.373 12 24 12C17.373 12 12 6.627 12 0Z" />
                       </svg>
-                      <span className="text-xs sm:text-body3 font-semibold bg-gradient-to-r from-indigo-200 via-purple-200 to-pink-200 bg-clip-text text-transparent truncate">
+                      <span className="text-[11px] sm:text-body3 font-semibold leading-snug bg-gradient-to-r from-indigo-200 via-purple-200 to-pink-200 bg-clip-text text-transparent">
                         {getRecommendationReason(activeRecommended)}
                       </span>
                     </div>
 
                     {/* Title */}
-                    <h3 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-text-main leading-snug mb-3">
+                    <h3 className="text-xl sm:text-3xl lg:text-4xl font-bold text-text-main leading-snug mb-2.5 sm:mb-3">
                       {activeRecommended.title}
                     </h3>
 
                     {/* Metadata Row: Genre • Duration • Rating */}
-                    <div className="flex flex-wrap items-center gap-2 mb-4 text-body3 text-text-sub2">
+                    <div className="flex flex-wrap items-center gap-2 mb-3 sm:mb-4 text-xs sm:text-body3 text-text-sub2">
                       <span>{activeRecommended.genre?.join(', ')}</span>
                       <span className="text-zinc-600">•</span>
                       <span>{activeRecommended.duration} phút</span>
@@ -371,25 +397,51 @@ export default function Home() {
                     </div>
 
                     {/* Description */}
-                    <p className="text-body2 text-text-sub3 leading-relaxed mb-6 line-clamp-3 max-w-2xl font-light">
+                    <p className="text-sm sm:text-body2 text-text-sub3 leading-relaxed mb-4 sm:mb-6 line-clamp-2 sm:line-clamp-3 max-w-2xl font-light">
                       {activeRecommended.description}
                     </p>
                   </div>
 
-                  {/* Action Buttons */}
-                  <div className="flex items-center gap-3 sm:gap-4">
-                    <button
-                      onClick={() => navigate('/booking', { state: { movieId: activeRecommended.id } })}
-                      className="bg-cta hover:bg-cta-light text-text-main text-body3 font-google-sans px-7 py-3 rounded-lg font-bold uppercase transition-colors cursor-pointer shadow-lg shadow-cta/20"
-                    >
-                      Mua vé
-                    </button>
-                    <button
-                      onClick={() => navigate(`/movies/${activeRecommended.id}`)}
-                      className="border border-zinc-700 hover:border-zinc-500 text-text-sub2 hover:text-text-main text-body3 font-google-sans px-7 py-3 rounded-lg font-bold uppercase transition-all cursor-pointer"
-                    >
-                      Chi tiết
-                    </button>
+                  {/* Action Buttons & Deck Navigation */}
+                  <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-3 sm:gap-4">
+                    <div className="flex items-center gap-2.5 sm:gap-4 w-full sm:w-auto">
+                      <button
+                        onClick={() => navigate('/booking', { state: { movieId: activeRecommended.id } })}
+                        className="flex-1 sm:flex-none text-center bg-cta hover:bg-cta-light text-text-main text-xs sm:text-body3 font-google-sans px-5 sm:px-7 py-2.5 sm:py-3 rounded-lg font-bold uppercase transition-colors cursor-pointer shadow-lg shadow-cta/20"
+                      >
+                        Mua vé
+                      </button>
+                      <button
+                        onClick={() => navigate(`/movies/${activeRecommended.id}`)}
+                        className="flex-1 sm:flex-none text-center border border-zinc-700 hover:border-zinc-500 text-text-sub2 hover:text-text-main text-xs sm:text-body3 font-google-sans px-5 sm:px-7 py-2.5 sm:py-3 rounded-lg font-bold uppercase transition-all cursor-pointer"
+                      >
+                        Chi tiết
+                      </button>
+                    </div>
+
+                    {recommendedPool.length > 1 && (
+                      <div className="flex items-center justify-center sm:justify-end gap-2 w-full sm:w-auto">
+                        <button
+                          type="button"
+                          onClick={handlePrevRecommendation}
+                          aria-label="Phim đề xuất trước"
+                          className="w-9 h-9 rounded-full border border-zinc-700 bg-zinc-950/60 hover:border-zinc-400 text-zinc-200 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                        >
+                          <ChevronLeft className="w-4 h-4" />
+                        </button>
+                        <span className="text-xs font-semibold text-zinc-400 tabular-nums min-w-[38px] text-center">
+                          {safeRecIndex + 1} / {recommendedPool.length}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={handleNextRecommendation}
+                          aria-label="Phim đề xuất tiếp theo"
+                          className="w-9 h-9 rounded-full border border-zinc-700 bg-zinc-950/60 hover:border-zinc-400 text-zinc-200 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                        >
+                          <ChevronRight className="w-4 h-4" />
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
@@ -398,11 +450,8 @@ export default function Home() {
         )}
       </section>
 
-      {/* Full-width Divider between Recommended and Events */}
-      <div className="w-full border-t border-[#222222] my-12" />
-
       {/* 4. Events Section */}
-      <section className="max-w-7xl mx-auto px-4 text-left">
+      <section className="max-w-7xl mx-auto px-4 mt-14 md:mt-16 text-left">
         <ScrollReveal direction="up">
           <SectionHeading className="mb-6">Sự kiện</SectionHeading>
         </ScrollReveal>

@@ -1,9 +1,10 @@
 import { useState, useEffect, useLayoutEffect, useMemo, useCallback, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { Copy, Check, CreditCard, Download } from 'lucide-react';
 import { getNowShowing } from '../../services/movieService';
 import { useBookingStore } from '../../store/bookingStore';
 import { useAuthStore } from '../../store/authStore';
-import { ALL_DATES, SHOWTIMES, COMBOS } from './bookingConstants';
+import { ALL_DATES, SHOWTIMES, COMBOS, PAYMENT_LOGOS } from './bookingConstants';
 import { formatTimer, generateVnPayUrl, fmtVND, groupSeatsByDisplay } from './bookingUtils';
 import { findOrphanSeats } from './seatLayout';
 import { PORTFOLIO_DEMO, USE_MOCK } from '../../services/apiConfig';
@@ -22,6 +23,41 @@ import AgeRatingTag from '../../components/AgeRatingTag';
 import MoviePoster from '../../components/MoviePoster';
 import { preventOrphan } from '../../utils/textUtils';
 import FilmReelLoader from '../../components/FilmReelLoader';
+
+const QR_PAYMENT_CONFIGS = {
+  MOMO_QR: {
+    name: 'Ví MoMo',
+    appName: 'MoMo',
+    letter: 'M',
+    logo: PAYMENT_LOGOS.MOMO,
+    accent: '#a50e5f',
+    gradient: 'linear-gradient(135deg, #a50e5f 0%, #760741 100%)',
+  },
+  ZALOPAY_QR: {
+    name: 'Ví ZaloPay',
+    appName: 'ZaloPay',
+    letter: 'Z',
+    logo: PAYMENT_LOGOS.ZALOPAY,
+    accent: '#0468e6',
+    gradient: 'linear-gradient(135deg, #0468e6 0%, #0248a3 100%)',
+  },
+  VNPAY_QR: {
+    name: 'Cổng VNPAY',
+    appName: 'VNPAY / Ngân hàng',
+    letter: 'V',
+    logo: PAYMENT_LOGOS.VNPAY,
+    accent: '#005bab',
+    gradient: 'linear-gradient(135deg, #005bab 0%, #003e78 100%)',
+  },
+  ONEPAY_QR: {
+    name: 'OnePay',
+    appName: 'OnePay / Ngân hàng',
+    letter: 'O',
+    logo: PAYMENT_LOGOS.ONEPAY,
+    accent: '#155b9a',
+    gradient: 'linear-gradient(135deg, #155b9a 0%, #0d3c68 100%)',
+  },
+};
 
 function getSeatSelectionHint(ticketCount, selectedCount) {
   if (ticketCount === 0) return 'Chọn số vé để bắt đầu chọn ghế.';
@@ -426,9 +462,18 @@ function Booking() {
 
   const [activePaymentModal, setActivePaymentModal] = useState(null);
   const [currentInvoice, setCurrentInvoice] = useState(null);
+  const [copiedField, setCopiedField] = useState(null);
   const [cardInfo, setCardInfo] = useState({ number: '', name: '', date: '', cvv: '' });
   const [otpInput, setOtpInput] = useState('');
   const [cardErrors, setCardErrors] = useState({});
+
+  const handleCopyText = (key, text) => {
+    navigator.clipboard?.writeText(String(text));
+    setCopiedField(key);
+    setTimeout(() => {
+      setCopiedField((prev) => (prev === key ? null : prev));
+    }, 1800);
+  };
 
   // Keep currentInvoiceRef in sync so cleanup callbacks always see the latest value
   useEffect(() => {
@@ -569,6 +614,10 @@ function Booking() {
 
     // Now route depending on payment method
     if (payment === 'VNPAY') {
+      if (USE_MOCK) {
+        setActivePaymentModal('VNPAY_QR');
+        return;
+      }
       isNavigatingToPayment.current = true;
       const returnUrl = `${window.location.origin}/booking`;
       const bookingState = {
@@ -594,6 +643,8 @@ function Booking() {
       setActivePaymentModal('MOMO_QR');
     } else if (payment === 'ZALOPAY') {
       setActivePaymentModal('ZALOPAY_QR');
+    } else if (payment === 'ONEPAY') {
+      setActivePaymentModal('ONEPAY_QR');
     } else if (payment === 'BANK_CARD') {
       setActivePaymentModal('BANK_FORM');
     } else if (payment === 'CASH') {
@@ -924,100 +975,197 @@ function Booking() {
         </div>
       </div>
 
-      {/* MOMO & ZALOPAY QR MODAL */}
-      {(activePaymentModal === 'MOMO_QR' || activePaymentModal === 'ZALOPAY_QR') && (
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-fade-in">
-          <div className="w-full max-w-md bg-[#1c1c1e] rounded-3xl border border-white/10 overflow-hidden shadow-2xl">
-            {/* Header branding */}
-            <div className="p-5 flex items-center gap-3 text-white border-b border-white/5" style={{ background: activePaymentModal === 'MOMO_QR' ? 'linear-gradient(135deg, #a50e5f 0%, #760741 100%)' : 'linear-gradient(135deg, #0468e6 0%, #0248a3 100%)' }}>
-              <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center font-black text-lg">
-                {activePaymentModal === 'MOMO_QR' ? 'M' : 'Z'}
-              </div>
-              <div className="text-left">
-                <h3 className="font-extrabold text-sm leading-none">Thanh toán {activePaymentModal === 'MOMO_QR' ? 'Ví MoMo' : 'Ví ZaloPay'}</h3>
-                <span className="text-[10px] text-white/70">Mã hóa đơn: #{currentInvoice?.id}</span>
-              </div>
-            </div>
-            
-            {/* Content */}
-            <div className="p-6 flex flex-col items-center text-center">
-              {/* QR Code Container */}
-              <div className="bg-white p-4 rounded-2xl shadow-lg mb-4 relative">
-                <img 
-                  src={`https://img.vietqr.io/image/970403-11336688-compact2.jpg?amount=${currentInvoice?.amount}&addInfo=Booking_${currentInvoice?.id}&accountName=Cinema_Ticket`}
-                  alt="Mã QR Thanh Toán"
-                  className="w-48 h-48 object-contain"
-                />
-              </div>
-              
-              <div className="text-zinc-400 text-xs px-4 mb-5 leading-relaxed">
-                Quét mã QR bằng ứng dụng <span className="text-white font-semibold">{activePaymentModal === 'MOMO_QR' ? 'MoMo' : 'ZaloPay'}</span> hoặc ứng dụng ngân hàng để hoàn thành giao dịch tự động.
-              </div>
-              
-              {/* Details table */}
-              <div className="w-full bg-white/4 rounded-2xl p-4 flex flex-col gap-2.5 text-xs text-left mb-6">
-                <div className="flex justify-between">
-                  <span className="text-zinc-500">Mã hóa đơn:</span>
-                  <span className="text-white font-mono font-bold">#{currentInvoice?.id}</span>
+      {/* UNIFIED QR PAYMENT MODAL (MoMo / ZaloPay / VNPay / OnePay) */}
+      {(() => {
+        const qrConfig = QR_PAYMENT_CONFIGS[activePaymentModal];
+        if (!qrConfig) return null;
+        const transferNote = `Booking_${currentInvoice?.id}`;
+        const numericAmount = Math.round(Number(currentInvoice?.amount) || 0);
+        const qrImageUrl = `https://img.vietqr.io/image/970403-11336688-compact2.jpg?amount=${numericAmount}&addInfo=${transferNote}&accountName=Cinema_Ticket`;
+
+        return (
+          <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-fade-in">
+            <div className="w-full max-w-md bg-[#1c1c1e] rounded-3xl border border-white/10 overflow-hidden shadow-2xl">
+              {/* Header branding */}
+              <div
+                className="p-4 sm:p-5 flex items-center justify-between gap-3 text-white border-b border-white/5"
+                style={{ background: qrConfig.gradient }}
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-10 h-10 rounded-xl bg-white p-1.5 flex items-center justify-center shrink-0 overflow-hidden">
+                    {qrConfig.logo ? (
+                      <img src={qrConfig.logo} alt={qrConfig.name} className="w-full h-full object-contain" />
+                    ) : (
+                      <span className="font-black text-lg text-zinc-900">{qrConfig.letter}</span>
+                    )}
+                  </div>
+                  <div className="text-left min-w-0">
+                    <h3 className="font-extrabold text-sm leading-tight truncate">Thanh toán {qrConfig.name}</h3>
+                    <span className="text-[11px] text-white/80 font-mono">#{currentInvoice?.id}</span>
+                  </div>
                 </div>
-                <div className="flex justify-between border-t border-white/5 pt-2.5">
-                  <span className="text-zinc-500">Số tiền:</span>
-                  <span className="text-gold font-bold text-sm">{fmtVND(currentInvoice?.amount)}</span>
-                </div>
-                <div className="flex justify-between border-t border-white/5 pt-2.5">
-                  <span className="text-zinc-500">Nội dung chuyển khoản:</span>
-                  <span className="text-white font-semibold font-mono">Booking_{currentInvoice?.id}</span>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  {holdTimer > 0 && (
+                    <span
+                      className="bg-black/25 px-2.5 py-1 rounded-lg text-xs font-bold tabular-nums text-amber-300"
+                      title="Thời gian giữ ghế còn lại"
+                    >
+                      {formatTimer(holdTimer)}
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    aria-label="Đóng"
+                    onClick={() => setActivePaymentModal(null)}
+                    className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white text-sm font-bold transition-colors cursor-pointer"
+                  >
+                    ✕
+                  </button>
                 </div>
               </div>
-              
-              {/* Actions */}
-              <div className="flex gap-3 w-full">
-                <button
-                  onClick={async () => {
-                    setStepLoading(true);
-                    if (!USE_MOCK && currentInvoice?.id) {
-                      try {
-                        await apiClient.post(`/invoices/change-status/${currentInvoice.id}?status=PAID`);
-                      } catch (err) {
-                        console.error("Failed to update status:", err);
+
+              {/* Content */}
+              <div className="p-5 sm:p-6 flex flex-col items-center text-center">
+                {/* QR Code Container */}
+                <div className="bg-white p-3.5 rounded-2xl shadow-lg mb-2.5 relative">
+                  <img
+                    src={qrImageUrl}
+                    alt={`Mã QR ${qrConfig.name}`}
+                    className="w-44 h-44 sm:w-48 sm:h-48 object-contain"
+                  />
+                </div>
+
+                <a
+                  href={qrImageUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  download={`QR_${currentInvoice?.id}.jpg`}
+                  className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-zinc-300 hover:text-white transition-colors mb-3.5"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Lưu mã QR</span>
+                </a>
+
+                <div className="text-zinc-400 text-xs px-3 mb-4 leading-relaxed">
+                  Quét mã QR bằng ứng dụng <span className="text-white font-semibold">{qrConfig.appName}</span> hoặc ứng dụng ngân hàng để hoàn thành giao dịch.
+                </div>
+
+                {/* Details rows (borderless) */}
+                <div className="w-full divide-y divide-white/6 border-t border-white/6 text-xs text-left mb-5">
+                  <div className="flex items-center justify-between gap-2 py-2.5">
+                    <span className="text-zinc-400">Số tiền</span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-amber-400 font-extrabold text-sm tabular-nums">{fmtVND(currentInvoice?.amount)}</span>
+                      <button
+                        type="button"
+                        aria-label="Sao chép số tiền"
+                        onClick={() => handleCopyText('amount', numericAmount)}
+                        className="w-7 h-7 rounded-lg bg-white/8 hover:bg-white/15 flex items-center justify-center transition-colors cursor-pointer"
+                        title={copiedField === 'amount' ? 'Đã chép' : 'Sao chép số tiền'}
+                      >
+                        {copiedField === 'amount' ? (
+                          <Check className="w-3.5 h-3.5 text-emerald-400" />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5 text-zinc-300" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between gap-2 py-2.5">
+                    <span className="text-zinc-400 shrink-0">Nội dung CK</span>
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="text-white font-semibold font-mono truncate">{transferNote}</span>
+                      <button
+                        type="button"
+                        aria-label="Sao chép nội dung chuyển khoản"
+                        onClick={() => handleCopyText('note', transferNote)}
+                        className="w-7 h-7 rounded-lg bg-white/8 hover:bg-white/15 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                        title={copiedField === 'note' ? 'Đã chép' : 'Sao chép nội dung chuyển khoản'}
+                      >
+                        {copiedField === 'note' ? (
+                          <Check className="w-3.5 h-3.5 text-emerald-400" />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5 text-zinc-300" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Actions */}
+                <div className="flex gap-2.5 w-full">
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      setStepLoading(true);
+                      if (!USE_MOCK && currentInvoice?.id) {
+                        try {
+                          await apiClient.post(`/invoices/change-status/${currentInvoice.id}?status=PAID`);
+                        } catch (err) {
+                          console.error("Failed to update status:", err);
+                        }
                       }
-                    }
-                    setStepLoading(false);
-                    setActivePaymentModal(null);
-                    setStep('success');
-                  }}
-                  className="flex-grow py-3 rounded-xl text-white text-xs font-bold transition-all shadow-md cursor-pointer hover:opacity-90 text-center"
-                  style={{ backgroundColor: activePaymentModal === 'MOMO_QR' ? '#a50e5f' : '#0468e6' }}
-                >
-                  Tôi đã quét & thanh toán thành công
-                </button>
-                <button
-                  onClick={() => setActivePaymentModal(null)}
-                  className="px-5 py-3 rounded-xl border border-zinc-700 text-zinc-400 text-xs font-semibold hover:bg-white/5 transition-all cursor-pointer animate-pulse"
-                >
-                  Hủy
-                </button>
+                      setStepLoading(false);
+                      setActivePaymentModal(null);
+                      setStep('success');
+                    }}
+                    className="flex-grow py-3 rounded-xl text-white text-xs font-bold transition-opacity shadow-md cursor-pointer hover:opacity-90 text-center"
+                    style={{ backgroundColor: qrConfig.accent }}
+                  >
+                    Xác nhận đã thanh toán
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActivePaymentModal(null)}
+                    className="px-5 py-3 rounded-xl border border-zinc-700 text-zinc-300 hover:text-white hover:border-zinc-500 hover:bg-white/5 text-xs font-semibold transition-colors cursor-pointer"
+                  >
+                    Hủy
+                  </button>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* BANK_CARD FORM MODAL */}
       {activePaymentModal === 'BANK_FORM' && (
         <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/85 backdrop-blur-sm p-4 overflow-y-auto animate-fade-in">
           <div className="w-full max-w-lg bg-[#1c1c1e] rounded-3xl border border-white/10 overflow-hidden shadow-2xl my-8">
-            <div className="p-5 flex items-center justify-between border-b border-white/5 bg-[#171719]">
-              <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded bg-blue-600 flex items-center justify-center font-bold text-white text-xs">C</div>
-                <h3 className="font-bold text-sm text-white text-left">Thanh toán bằng Thẻ ngân hàng</h3>
+            <div className="p-4 sm:p-5 flex items-center justify-between gap-3 border-b border-white/5 bg-[#171719]">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white shrink-0">
+                  <CreditCard className="w-4 h-4" />
+                </div>
+                <div className="text-left min-w-0">
+                  <h3 className="font-bold text-sm text-white leading-tight truncate">Thanh toán bằng Thẻ ngân hàng</h3>
+                  <span className="text-[11px] text-zinc-400 font-mono">#{currentInvoice?.id}</span>
+                </div>
               </div>
-              <span className="text-zinc-500 text-xs">Mã hóa đơn: #{currentInvoice?.id}</span>
+              <div className="flex items-center gap-2 shrink-0">
+                {holdTimer > 0 && (
+                  <span
+                    className="bg-black/35 px-2.5 py-1 rounded-lg text-xs font-bold tabular-nums text-amber-300"
+                    title="Thời gian giữ ghế còn lại"
+                  >
+                    {formatTimer(holdTimer)}
+                  </span>
+                )}
+                <button
+                  type="button"
+                  aria-label="Đóng"
+                  onClick={() => setActivePaymentModal(null)}
+                  className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-zinc-200 hover:text-white text-sm font-bold transition-colors cursor-pointer"
+                >
+                  ✕
+                </button>
+              </div>
             </div>
             
-            <div className="p-6">
+            <div className="p-5 sm:p-6">
               {/* Card visual mockup */}
-              <div className="w-full h-44 rounded-2xl bg-gradient-to-br from-blue-700 via-blue-900 to-indigo-950 p-6 flex flex-col justify-between shadow-xl relative overflow-hidden mb-6 text-left">
+              <div className="w-full h-44 rounded-2xl bg-gradient-to-br from-blue-700 via-blue-900 to-indigo-950 p-6 flex flex-col justify-between shadow-xl relative overflow-hidden mb-5 text-left">
                 <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/10 rounded-full blur-2xl" />
                 <div className="flex justify-between items-start">
                   <div className="flex flex-col">
@@ -1037,83 +1185,82 @@ function Booking() {
                   </span>
                 </div>
                 
-                {/* Card holder & Expiry */}
+                {/* Card holder & Issue date */}
                 <div className="flex justify-between items-end">
                   <div className="flex flex-col">
                     <span className="text-[8px] text-blue-300 uppercase tracking-wider">Chủ thẻ</span>
                     <span className="text-xs font-bold text-white truncate max-w-[180px] uppercase leading-none">{cardInfo.name || 'NGUYEN VAN A'}</span>
                   </div>
                   <div className="flex flex-col text-right">
-                    <span className="text-[8px] text-blue-300 uppercase tracking-wider">Hạn dùng</span>
+                    <span className="text-[8px] text-blue-300 uppercase tracking-wider">Ngày phát hành</span>
                     <span className="text-xs font-bold text-white font-mono leading-none">{cardInfo.date || 'MM/YY'}</span>
                   </div>
                 </div>
               </div>
               
               {/* Form Input fields */}
-              <div className="flex flex-col gap-4 text-left">
-                {/* Auto fill button */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setCardInfo({
-                      number: '9704 1985 2619 1432 198',
-                      name: 'NGUYEN VAN A',
-                      date: '07/15',
-                      cvv: '123'
-                    });
-                    setCardErrors({});
-                  }}
-                  className="w-full py-2.5 bg-blue-500/10 border border-blue-500/20 text-blue-400 rounded-xl text-xs font-bold transition-all hover:bg-blue-500/20 cursor-pointer text-center"
-                >
-                  💡 Điền nhanh thông tin Thẻ ATM Test VNPay
-                </button>
+              <div className="grid grid-cols-2 gap-4 text-left">
+                <div className="col-span-2">
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <label className="text-[10px] text-zinc-400 uppercase tracking-wider font-bold">Số thẻ ngân hàng</label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCardInfo({
+                          number: '9704 1985 2619 1432 198',
+                          name: 'NGUYEN VAN A',
+                          date: '07/15',
+                          cvv: '123'
+                        });
+                        setCardErrors({});
+                      }}
+                      className="text-[11px] font-semibold text-blue-400 hover:text-blue-300 transition-colors cursor-pointer"
+                    >
+                      Điền thẻ test
+                    </button>
+                  </div>
+                  <input 
+                    type="text" 
+                    placeholder="9704 1985 2619 1432 198"
+                    value={cardInfo.number}
+                    onChange={(e) => setCardInfo({...cardInfo, number: e.target.value})}
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-zinc-600 text-xs font-mono tracking-wider focus:outline-none focus:border-blue-500 transition-all"
+                  />
+                  {cardErrors.number && <span className="text-red-500 text-[10px] mt-1 block">{cardErrors.number}</span>}
+                </div>
                 
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="col-span-2">
-                    <label className="text-[10px] text-zinc-500 uppercase tracking-wider font-bold mb-1.5 block">Số thẻ ngân hàng</label>
-                    <input 
-                      type="text" 
-                      placeholder="9704 1985 2619 1432 198"
-                      value={cardInfo.number}
-                      onChange={(e) => setCardInfo({...cardInfo, number: e.target.value})}
-                      className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-xs font-mono tracking-wider focus:outline-none focus:border-blue-500 transition-all"
-                    />
-                    {cardErrors.number && <span className="text-red-500 text-[10px] mt-1 block">{cardErrors.number}</span>}
-                  </div>
-                  
-                  <div>
-                    <label className="text-[10px] text-zinc-500 uppercase tracking-wider font-bold mb-1.5 block">Tên chủ thẻ (Không dấu)</label>
-                    <input 
-                      type="text" 
-                      placeholder="NGUYEN VAN A"
-                      value={cardInfo.name}
-                      onChange={(e) => setCardInfo({...cardInfo, name: e.target.value})}
-                      className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-xs uppercase focus:outline-none focus:border-blue-500 transition-all"
-                    />
-                  </div>
-                  
-                  <div>
-                    <label className="text-[10px] text-zinc-500 uppercase tracking-wider font-bold mb-1.5 block">Ngày phát hành</label>
-                    <input 
-                      type="text" 
-                      placeholder="07/15"
-                      value={cardInfo.date}
-                      onChange={(e) => setCardInfo({...cardInfo, date: e.target.value})}
-                      className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-xs font-mono focus:outline-none focus:border-blue-500 transition-all"
-                    />
-                  </div>
+                <div>
+                  <label className="text-[10px] text-zinc-400 uppercase tracking-wider font-bold mb-1.5 block">Tên chủ thẻ (Không dấu)</label>
+                  <input 
+                    type="text" 
+                    placeholder="NGUYEN VAN A"
+                    value={cardInfo.name}
+                    onChange={(e) => setCardInfo({...cardInfo, name: e.target.value})}
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-zinc-600 text-xs uppercase focus:outline-none focus:border-blue-500 transition-all"
+                  />
+                </div>
+                
+                <div>
+                  <label className="text-[10px] text-zinc-400 uppercase tracking-wider font-bold mb-1.5 block">Ngày phát hành</label>
+                  <input 
+                    type="text" 
+                    placeholder="07/15"
+                    value={cardInfo.date}
+                    onChange={(e) => setCardInfo({...cardInfo, date: e.target.value})}
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-zinc-600 text-xs font-mono focus:outline-none focus:border-blue-500 transition-all"
+                  />
                 </div>
               </div>
               
-              <div className="border-t border-white/5 my-5 pt-4 flex justify-between items-center text-xs">
+              <div className="border-t border-white/6 my-5 pt-4 flex justify-between items-center text-xs">
                 <div>
-                  <span className="text-zinc-500 block">Tổng thanh toán:</span>
-                  <span className="text-gold font-bold text-sm block mt-0.5">{fmtVND(currentInvoice?.amount)}</span>
+                  <span className="text-zinc-400 block">Tổng thanh toán</span>
+                  <span className="text-amber-400 font-extrabold text-sm tabular-nums block mt-0.5">{fmtVND(currentInvoice?.amount)}</span>
                 </div>
                 
                 <div className="flex gap-2">
                   <button
+                    type="button"
                     onClick={() => {
                       if (!cardInfo.number) {
                         setCardErrors({ number: 'Vui lòng nhập số thẻ thanh toán!' });
@@ -1126,8 +1273,9 @@ function Booking() {
                     Tiếp tục
                   </button>
                   <button
+                    type="button"
                     onClick={() => setActivePaymentModal(null)}
-                    className="px-4 py-3 rounded-xl border border-zinc-700 text-zinc-400 font-semibold text-xs hover:bg-white/5 transition-all cursor-pointer"
+                    className="px-4 py-3 rounded-xl border border-zinc-700 text-zinc-300 hover:text-white hover:border-zinc-500 font-semibold text-xs hover:bg-white/5 transition-colors cursor-pointer"
                   >
                     Hủy
                   </button>
@@ -1341,101 +1489,106 @@ function Booking() {
 
               {/* Modal Content */}
               <div className="p-5 flex flex-col gap-3.5 text-left">
-                {/* Box 1: Phim */}
-                <div className="grid grid-cols-[64px_1fr] items-start gap-2.5">
-                  <span className="text-[11px] text-text-sub3 font-bold uppercase tracking-wider pt-2.5 text-left">Phim</span>
-                  <div className="border border-white/8 rounded-lg p-3 bg-zinc-900/60">
-                    <div className="flex items-center justify-between gap-2">
+                {/* Unified Summary (borderless rows) */}
+                <div className="divide-y divide-white/6">
+                  {/* Phim */}
+                  <div className="grid grid-cols-[64px_1fr] items-start gap-3 py-3 first:pt-1">
+                    <span className="text-[11px] text-text-sub3 font-bold uppercase tracking-wider pt-0.5">Phim</span>
+                    <div className="min-w-0">
                       <h4 className="font-bold text-sm text-text-main leading-tight">
                         {preventOrphan(movie?.title)}
                       </h4>
-                    </div>
-                    <div className="flex items-center gap-2 text-xs text-text-sub2 mt-1">
-                      <span>{showtime?.format || '2D'} {showtime?.lang || 'Phụ Đề'}</span>
-                      {movie?.ageRating && (
-                        <AgeRatingTag rating={movie.ageRating} className="w-7 h-4.5 text-[9px]" />
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Box 2: Rạp */}
-                <div className="grid grid-cols-[64px_1fr] items-start gap-2.5">
-                  <span className="text-[11px] text-text-sub3 font-bold uppercase tracking-wider pt-2.5 text-left">Rạp</span>
-                  <div className="border border-white/8 rounded-lg p-3 bg-zinc-900/60">
-                    <h4 className="font-bold text-sm text-text-main leading-tight">
-                      SO MOVING Cinema
-                    </h4>
-                    <p className="text-xs text-text-sub2 font-medium mt-1">
-                      {showtime?.start || '10:30'} - {getFullDayLabel(date?.dateObj)}, {date?.dateLabel}/{date?.dateObj?.getFullYear()}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Box 3: Ghế & Room */}
-                <div className="grid grid-cols-[64px_1fr] items-start gap-2.5">
-                  <span className="text-[11px] text-text-sub3 font-bold uppercase tracking-wider pt-2.5 text-left">Ghế</span>
-                  <div className="border border-white/8 rounded-lg p-3 bg-zinc-900/60 flex flex-col gap-1.5">
-                    <span className="font-bold text-xs text-text-main block mb-0.5">{showtime?.room || 'HALL 1'}</span>
-                    {/* Seats List - Count & Codes right next to each other */}
-                    {displayGroups.map((g) => (
-                      <div key={g.id} className="text-xs flex items-center justify-start gap-2 flex-wrap">
-                        <span className="font-medium text-text-sub3">{g.count}x {g.typeLabel}:</span>
-                        <span className="font-bold text-text-main text-xs">{g.seatCodes}</span>
+                      <div className="flex items-center gap-2 text-xs text-text-sub2 mt-1">
+                        <span>{showtime?.format || '2D'} {showtime?.lang || 'Phụ Đề'}</span>
+                        {movie?.ageRating && (
+                          <AgeRatingTag rating={movie.ageRating} className="w-7 h-4.5 text-[9px]" />
+                        )}
                       </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Box 4: Combo (Nếu có chọn combo) */}
-                {Object.entries(combos).some(([, qty]) => qty > 0) && (
-                  <div className="grid grid-cols-[64px_1fr] items-start gap-2.5">
-                    <span className="text-[11px] text-text-sub3 font-bold uppercase tracking-wider pt-2.5 text-left">Combo</span>
-                    <div className="border border-white/8 rounded-lg p-3 bg-zinc-900/60 flex flex-col gap-1.5">
-                      {Object.entries(combos).filter(([, qty]) => qty > 0).map(([id, qty]) => {
-                        const c = storeProducts.find((x) => String(x.id) === String(id)) || COMBOS.find((x) => String(x.id) === String(id));
-                        if (!c) return null;
-                        return (
-                          <div key={id} className="text-xs flex items-center justify-between gap-2">
-                            <span className="font-bold text-text-main">{qty}x {c.name}</span>
-                          </div>
-                        );
-                      })}
                     </div>
                   </div>
-                )}
 
-                {/* Box 5: Tổng */}
-                <div className="grid grid-cols-[64px_1fr] items-center gap-2.5">
-                  <span className="text-[11px] text-text-sub3 font-bold uppercase tracking-wider text-left">Tổng</span>
-                  <div className="bg-[#005bab] text-text-main rounded-lg py-2.5 px-3.5 flex items-center justify-start font-bold shadow-sm shadow-blue-950/40">
-                    <span className="text-sm tracking-tight text-text-main font-bold">{fmtVND(totalAmount)}</span>
+                  {/* Rạp */}
+                  <div className="grid grid-cols-[64px_1fr] items-start gap-3 py-3">
+                    <span className="text-[11px] text-text-sub3 font-bold uppercase tracking-wider pt-0.5">Rạp</span>
+                    <div className="min-w-0">
+                      <h4 className="font-bold text-sm text-text-main leading-tight">
+                        SO MOVING Cinema - {showtime?.room || 'Phòng 1'}
+                      </h4>
+                      <p className="text-xs text-text-sub2 font-medium mt-1 tabular-nums">
+                        {showtime?.start || '10:30'}{showtime?.end ? ` – ${showtime.end}` : ''} | {getFullDayLabel(date?.dateObj)}, {date?.dateLabel}/{date?.dateObj?.getFullYear()}
+                      </p>
+                    </div>
                   </div>
+
+                  {/* Ghế */}
+                  <div className="grid grid-cols-[64px_1fr] items-start gap-3 py-3 last:pb-1">
+                    <span className="text-[11px] text-text-sub3 font-bold uppercase tracking-wider pt-0.5">Ghế</span>
+                    <div className="flex flex-col gap-1">
+                      {displayGroups.map((g) => (
+                        <div key={g.id} className="text-xs flex items-center justify-start gap-1.5 flex-wrap">
+                          <span className="font-medium text-text-sub3">{g.count}x {g.typeLabel}:</span>
+                          <span className="font-bold text-text-main">{g.seatCodes}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Combo (Nếu có chọn combo) */}
+                  {Object.entries(combos).some(([, qty]) => qty > 0) && (
+                    <div className="grid grid-cols-[64px_1fr] items-start gap-3 py-3 last:pb-1">
+                      <span className="text-[11px] text-text-sub3 font-bold uppercase tracking-wider pt-0.5">Combo</span>
+                      <div className="flex flex-col gap-1">
+                        {Object.entries(combos).filter(([, qty]) => qty > 0).map(([id, qty]) => {
+                          const c = storeProducts.find((x) => String(x.id) === String(id)) || COMBOS.find((x) => String(x.id) === String(id));
+                          if (!c) return null;
+                          return (
+                            <span key={id} className="text-xs font-bold text-text-main">
+                              {qty}x {c.name}
+                            </span>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Total Row */}
+                <div className="border-t border-white/10 pt-3.5 pb-1 flex items-center justify-between gap-3">
+                  <div>
+                    <span className="text-xs font-bold uppercase tracking-wider text-zinc-300 block">Tổng cộng</span>
+                    <span className="text-[10px] text-zinc-500 block mt-0.5">(Đã gồm 8% VAT)</span>
+                  </div>
+                  <span className="text-lg font-extrabold text-amber-400 tabular-nums">{fmtVND(totalAmount)}</span>
                 </div>
 
                 {/* Agreement Checkbox */}
-                <div className="flex items-start gap-3 pt-0.5">
+                <label htmlFor="confirm-ticket-agree" className="flex items-start gap-3 cursor-pointer select-none">
                   <input
                     type="checkbox"
                     id="confirm-ticket-agree"
                     checked={isConfirmTicketAgreed}
                     onChange={(e) => setIsConfirmTicketAgreed(e.target.checked)}
-                    className="mt-0.5 w-4 h-4 rounded border-white/20 bg-zinc-800 text-cta focus:ring-cta cursor-pointer"
+                    className="mt-0.5 w-4 h-4 rounded border-white/20 bg-zinc-800 accent-[#CF0F47] text-cta focus:ring-cta cursor-pointer shrink-0"
                   />
-                  <label htmlFor="confirm-ticket-agree" className="text-[11px] text-text-sub3 leading-tight cursor-pointer select-none">
+                  <span className="text-[11px] text-text-sub3 leading-snug">
                     Tôi xác nhận các thông tin đặt vé đã chính xác.<br />
                     {PORTFOLIO_DEMO ? 'Đây là lượt đặt vé mô phỏng.' : <>Tôi đồng ý với các <span className="text-cta font-bold hover:underline">Điều khoản dịch vụ</span> và <span className="text-cta font-bold hover:underline">Chính sách bảo mật</span>.</>}
-                  </label>
-                </div>
+                  </span>
+                </label>
 
                 {/* Action Submit Button */}
                 <button
+                  type="button"
                   onClick={() => {
                     setShowTicketConfirmModal(false);
                     processCheckout();
                   }}
                   disabled={!isConfirmTicketAgreed}
-                  className="w-full py-3.5 rounded-2xl font-bold text-sm text-text-main transition-all shadow-md cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed bg-cta hover:bg-cta-light active:scale-[0.98] mt-1"
+                  className={`w-full py-3.5 rounded-2xl font-bold text-sm transition-all ${
+                    isConfirmTicketAgreed
+                      ? 'bg-cta hover:bg-cta-light text-white shadow-md active:scale-[0.98] cursor-pointer'
+                      : 'bg-zinc-800 text-zinc-500 cursor-not-allowed'
+                  }`}
                 >
                   {PORTFOLIO_DEMO ? 'Xác nhận vé mẫu' : 'Thanh Toán'}
                 </button>
