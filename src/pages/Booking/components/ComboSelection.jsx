@@ -100,17 +100,28 @@ export default function ComboSelection({ booking, setBooking }) {
             const isFeatured = Boolean(combo.badge) || (displayList.length % 2 === 1 && idx === 0);
             const isMultiIcon = typeof combo.icon === 'string' && Array.from(combo.icon).length > 1;
             const cardTone = qty > 0
-              ? 'border-[#0EA1CF]/50 bg-sky-950/20'
+              ? 'border-[#0EA1CF]/55 bg-sky-950/25'
               : isFeatured
-                ? 'border-[#CF0F47]/25 bg-white/[0.03] hover:border-[#CF0F47]/45'
+                ? 'border-[#CF0F47]/45 bg-gradient-to-r from-[#CF0F47]/15 via-[#1f161b] to-zinc-900/90 shadow-lg shadow-[#CF0F47]/10 hover:border-[#CF0F47]/70'
                 : 'border-white/8 bg-zinc-950/40 hover:border-white/15';
 
             return (
               <div
                 key={combo.id}
-                className={`flex items-center gap-3.5 p-3.5 rounded-xl border transition-colors ${cardTone}`}
+                className={`relative overflow-hidden flex items-center gap-3.5 p-3.5 rounded-xl border transition-colors ${cardTone}`}
               >
-                <div className="w-14 h-14 rounded-xl flex items-center justify-center shrink-0 overflow-hidden bg-white/5">
+                {isFeatured && (
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -top-10 -left-10 w-36 h-36 rounded-full bg-[#CF0F47]/15 blur-2xl"
+                  />
+                )}
+
+                <div
+                  className={`relative z-10 w-14 h-14 rounded-xl flex items-center justify-center shrink-0 overflow-hidden ${
+                    isFeatured ? 'bg-[#CF0F47]/15 border border-[#CF0F47]/30' : 'bg-white/5'
+                  }`}
+                >
                   {hasImage ? (
                     <img
                       src={combo.image}
@@ -125,24 +136,28 @@ export default function ComboSelection({ booking, setBooking }) {
                   )}
                 </div>
 
-                <div className="flex-1 min-w-0 flex flex-col gap-1.5 text-left">
+                <div className="relative z-10 flex-1 min-w-0 flex flex-col gap-1.5 text-left">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="text-white text-xs sm:text-sm font-semibold leading-snug">{combo.name}</p>
                       {combo.badge && (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#CF0F47]/15 text-[#ff5c8a] border border-[#CF0F47]/30 whitespace-nowrap">
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#CF0F47] text-white shadow-sm shadow-[#CF0F47]/30 whitespace-nowrap">
                           {combo.badge}
                         </span>
                       )}
                     </div>
-                    <p className="text-zinc-500 text-[11px] sm:text-xs mt-0.5 leading-snug line-clamp-2">{combo.desc}</p>
+                    <p className="text-zinc-400 text-[11px] sm:text-xs mt-0.5 leading-snug line-clamp-2">{combo.desc}</p>
                   </div>
 
                   <div className="flex items-center justify-between gap-2 pt-0.5">
-                    <p className="text-white text-xs sm:text-sm font-extrabold tabular-nums truncate">
+                    <p className={`text-xs sm:text-sm font-extrabold tabular-nums truncate ${isFeatured ? 'text-amber-400' : 'text-white'}`}>
                       {fmtVND(combo.price)}
-                      {qty >= 2 && (
+                      {qty >= 2 ? (
                         <span className="ml-1.5 text-[#CF0F47] text-[11px] sm:text-xs font-bold">= {fmtVND(combo.price * qty)}</span>
+                      ) : (
+                        combo.originalPrice > combo.price && (
+                          <span className="ml-1.5 text-zinc-500 text-xs font-medium line-through">{fmtVND(combo.originalPrice)}</span>
+                        )
                       )}
                     </p>
 
@@ -164,7 +179,11 @@ export default function ComboSelection({ booking, setBooking }) {
                         type="button"
                         aria-label={`Tăng ${combo.name}`}
                         onClick={() => change(combo.id, 1)}
-                        className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg border border-white/10 bg-zinc-900 text-zinc-200 hover:bg-zinc-800 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                        className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg border flex items-center justify-center transition-colors cursor-pointer ${
+                          isFeatured
+                            ? 'border-[#CF0F47]/45 bg-[#CF0F47]/20 text-white hover:bg-[#CF0F47] hover:border-[#CF0F47]'
+                            : 'border-white/10 bg-zinc-900 text-zinc-200 hover:bg-zinc-800 hover:text-white'
+                        }`}
                         style={{ touchAction: 'manipulation' }}
                       >
                         <Plus className="w-3.5 h-3.5" />
