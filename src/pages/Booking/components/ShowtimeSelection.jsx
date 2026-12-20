@@ -558,7 +558,7 @@ export default function ShowtimeSelection({ booking, setBooking, movies, dateWin
                       </span>
                     </div>
 
-                    <div className="flex flex-wrap gap-2.5">
+                    <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:[&>button]:w-33">
                       {slots.map((st) => (
                         <ShowtimeCard
                           key={st.id}

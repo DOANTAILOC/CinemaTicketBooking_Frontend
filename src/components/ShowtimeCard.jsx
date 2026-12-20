@@ -13,7 +13,7 @@ export default function ShowtimeCard({ id, showtime, selected, onSelect }) {
       aria-pressed={selected}
       disabled={soldOut}
       onClick={onSelect}
-      className={`flex w-34 shrink-0 flex-col gap-1.5 rounded-xl border px-3 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0EA1CF] disabled:cursor-not-allowed disabled:opacity-60 ${
+      className={`flex min-h-16 min-w-0 flex-col justify-center gap-1 rounded-xl border px-3 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0EA1CF] disabled:cursor-not-allowed disabled:opacity-60 ${
         selected ? 'border-[#0EA1CF] bg-sky-950/50' : 'border-white/10 bg-zinc-900/60 enabled:hover:border-[#0EA1CF] enabled:hover:bg-zinc-800'
       }`}
     >
@@ -21,7 +21,7 @@ export default function ShowtimeCard({ id, showtime, selected, onSelect }) {
         <span className="text-base leading-tight font-bold text-white">{start}</span>
         {end && <span className="text-[11px]">– {end}</span>}
       </span>
-      <span className={`mt-auto border-t border-white/10 pt-1.5 text-[11px] font-semibold ${lowAvailability ? 'text-amber-300' : 'text-zinc-300'}`}>
+      <span className={`text-xs font-medium ${lowAvailability ? 'text-amber-300' : 'text-zinc-300'}`}>
         {availabilityLabel}
       </span>
     </button>

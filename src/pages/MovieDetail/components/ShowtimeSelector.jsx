@@ -58,7 +58,7 @@ export default function ShowtimeSelector({
                   </div>
 
                   {/* Times List Grid Right */}
-                  <div className="flex flex-wrap gap-2 flex-grow md:justify-end">
+                  <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:[&>button]:w-33 md:justify-end">
                     {format.times.map((st) => (
                       <ShowtimeCard
                         key={st.id || `${st.start}-${st.room}`}
