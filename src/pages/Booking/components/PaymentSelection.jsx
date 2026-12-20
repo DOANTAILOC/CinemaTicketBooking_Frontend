@@ -65,7 +65,7 @@ export default function PaymentSelection({ booking, setBooking }) {
           {PORTFOLIO_DEMO ? 'Các phương thức dưới đây đều là mô phỏng. Không cần nhập thông tin thanh toán.' : 'Chọn phương thức thanh toán phù hợp'}
         </p>
       </div>
-      <div className="divide-y divide-white/5 p-3">
+      <div className="p-3.5 space-y-2">
         {displayedMethods.map((pm) => {
           const sel = booking.payment === pm.id;
           const mockBankCard = USE_MOCK && pm.id === 'BANK_CARD';
@@ -77,16 +77,17 @@ export default function PaymentSelection({ booking, setBooking }) {
               key={pm.id}
               onClick={() => handleSelectMethod(pm.id, name)}
               aria-pressed={sel}
-              className={`w-full text-left flex items-center gap-4 p-3.5 rounded-xl cursor-pointer transition-all hover:bg-white/4 group select-none ${
-                sel ? 'border border-white/10' : 'border border-transparent'
+              className={`w-full text-left flex items-center gap-4 p-3.5 rounded-xl border cursor-pointer transition-colors group select-none ${
+                sel
+                  ? 'border-[#0EA1CF]/60 bg-sky-950/25'
+                  : 'border-white/6 bg-transparent hover:bg-white/4 hover:border-white/15'
               }`}
-              style={{ background: 'transparent' }}
             >
               <div
                 className="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-all"
-                style={{ borderColor: sel ? '#CF0F47' : '#444' }}
+                style={{ borderColor: sel ? '#0EA1CF' : '#444' }}
               >
-                {sel && <div className="w-2.5 h-2.5 rounded-full" style={{ background: '#CF0F47' }} />}
+                {sel && <div className="w-2.5 h-2.5 rounded-full" style={{ background: '#0EA1CF' }} />}
               </div>
               
               {logo ? (
