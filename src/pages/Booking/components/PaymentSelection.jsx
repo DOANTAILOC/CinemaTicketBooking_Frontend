@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { DEMO_PAYMENT_METHOD, PAYMENT_METHODS } from '../bookingConstants';
-import { PORTFOLIO_DEMO } from '../../../services/apiConfig';
+import { PAYMENT_LOGOS, PAYMENT_METHODS, PORTFOLIO_PAYMENT_METHODS } from '../bookingConstants';
+import { PORTFOLIO_DEMO, USE_MOCK } from '../../../services/apiConfig';
 import { useBookingStore } from '../../../store/bookingStore';
 import Toast from '../../../components/Toast';
 
@@ -43,7 +43,7 @@ export default function PaymentSelection({ booking, setBooking }) {
         })
     : PAYMENT_METHODS;
 
-  const displayedMethods = PORTFOLIO_DEMO ? [DEMO_PAYMENT_METHOD] : rawMethods;
+  const displayedMethods = PORTFOLIO_DEMO ? PORTFOLIO_PAYMENT_METHODS : rawMethods;
 
   const handleSelectMethod = (id, name) => {
     const target = displayedMethods.find((m) => m.id === id);
@@ -61,16 +61,21 @@ export default function PaymentSelection({ booking, setBooking }) {
 
       <div className="px-5 py-4 border-b border-white/6 text-left">
         <h2 className="text-white font-bold text-sm">Phương thức thanh toán</h2>
-        <p className="text-zinc-500 text-xs mt-0.5">Chọn phương thức thanh toán phù hợp</p>
+        <p className="text-zinc-400 text-xs mt-0.5">
+          {PORTFOLIO_DEMO ? 'Các phương thức dưới đây đều là mô phỏng. Không cần nhập thông tin thanh toán.' : 'Chọn phương thức thanh toán phù hợp'}
+        </p>
       </div>
       <div className="divide-y divide-white/5 p-3">
         {displayedMethods.map((pm) => {
           const sel = booking.payment === pm.id;
+          const mockBankCard = USE_MOCK && pm.id === 'BANK_CARD';
+          const name = mockBankCard ? 'Thẻ ngân hàng · OnePay (mô phỏng)' : pm.name;
+          const logo = (mockBankCard ? PAYMENT_LOGOS.ONEPAY : PAYMENT_LOGOS[pm.id]) || pm.logo;
           return (
             <button
               type="button"
               key={pm.id}
-              onClick={() => handleSelectMethod(pm.id, pm.name)}
+              onClick={() => handleSelectMethod(pm.id, name)}
               aria-pressed={sel}
               className={`w-full text-left flex items-center gap-4 p-3.5 rounded-xl cursor-pointer transition-all hover:bg-white/4 group select-none ${
                 sel ? 'border border-white/10' : 'border border-transparent'
@@ -84,14 +89,13 @@ export default function PaymentSelection({ booking, setBooking }) {
                 {sel && <div className="w-2.5 h-2.5 rounded-full" style={{ background: '#CF0F47' }} />}
               </div>
               
-              {/* Render dynamic DB logo image if available, else fall back to letter pill */}
-              {pm.logo ? (
-                <div className="w-10 h-10 rounded-xl overflow-hidden bg-white flex items-center justify-center shrink-0 p-1.5 shadow-md border border-white/10">
-                  <img src={pm.logo} alt={pm.name} className="w-full h-full object-contain" />
+              {logo ? (
+                <div className="w-12 h-10 rounded-lg overflow-hidden bg-white flex items-center justify-center shrink-0 p-1">
+                  <img src={logo} alt="" className="w-full h-full object-contain" />
                 </div>
               ) : (
                 <div
-                  className="w-10 h-10 rounded-xl flex items-center justify-center font-bold text-white text-sm shrink-0"
+                  className="w-12 h-10 rounded-lg flex items-center justify-center font-bold text-white text-sm shrink-0"
                   style={{ background: pm.bg }}
                 >
                   {pm.letter}
@@ -99,8 +103,8 @@ export default function PaymentSelection({ booking, setBooking }) {
               )}
 
               <div className="flex-grow text-left">
-                <p className="text-white text-sm font-semibold">{pm.name}</p>
-                <p className="text-zinc-500 text-xs mt-0.5">{pm.desc}</p>
+                <p className="text-white text-sm font-semibold">{name}</p>
+                {pm.desc && <p className="text-zinc-500 text-xs mt-0.5">{pm.desc}</p>}
               </div>
             </button>
           );

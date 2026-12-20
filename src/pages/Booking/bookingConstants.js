@@ -66,8 +66,11 @@ export const COMBOS = [
   { id: 'c5', name: 'Combo Đôi', desc: '1 Bắp rang lớn + 2 Nước ngọt vừa', price: 99_000, icon: '🎉' },
 ];
 
-export const DEMO_PAYMENT_METHOD = {
-  id: 'DEMO', name: 'Thanh toán mô phỏng', desc: 'Dùng để nhận vé mẫu. Không cần nhập thông tin thanh toán.', bg: '#15803d', letter: 'D',
+export const PAYMENT_LOGOS = {
+  VNPAY: '/images/payment/vnpay.png',
+  MOMO: '/images/payment/momo.png',
+  ZALOPAY: '/images/payment/zalopay.png',
+  ONEPAY: '/images/payment/onepay.jpg',
 };
 
 export const PAYMENT_METHODS = [
@@ -75,4 +78,9 @@ export const PAYMENT_METHODS = [
   { id: 'MOMO', name: 'Ví MoMo', desc: 'Thanh toán nhanh chóng và bảo mật qua Ví điện tử MoMo.', bg: '#a50e5f', letter: 'M' },
   { id: 'ZALOPAY', name: 'Ví ZaloPay', desc: 'Thanh toán trực tuyến dễ dàng và tiện lợi bằng ứng dụng Ví điện tử ZaloPay.', bg: '#0468e6', letter: 'Z' },
   { id: 'BANK_CARD', name: 'Thẻ ngân hàng (ATM/Visa/Mastercard)', desc: 'Thanh toán trực tiếp bằng các loại thẻ ngân hàng nội địa (ATM) hoặc quốc tế (Visa, Mastercard, JCB).', bg: '#1a56db', letter: 'C' },
+];
+
+export const PORTFOLIO_PAYMENT_METHODS = [
+  ...PAYMENT_METHODS.filter(({ id }) => id !== 'BANK_CARD').map((method) => ({ ...method, desc: '' })),
+  { id: 'ONEPAY', name: 'OnePay', bg: '#155b9a', letter: 'O' },
 ];

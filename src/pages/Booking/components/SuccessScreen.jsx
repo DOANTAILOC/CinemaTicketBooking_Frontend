@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import confetti from 'canvas-confetti';
 import { useBookingStore } from '../../../store/bookingStore';
-import { COMBOS, SEAT_PRICE, DEMO_PAYMENT_METHOD, PAYMENT_METHODS } from '../bookingConstants';
+import { COMBOS, SEAT_PRICE, PAYMENT_METHODS, PORTFOLIO_PAYMENT_METHODS } from '../bookingConstants';
 import { PORTFOLIO_DEMO } from '../../../services/apiConfig';
 import { Home, History } from 'lucide-react';
 
@@ -24,7 +24,7 @@ export default function SuccessScreen({ booking }) {
     : Array.isArray(selectedSeats) && selectedSeats.length > 0 ? selectedSeats
     : Array.isArray(storeSeats) && storeSeats.length > 0 ? storeSeats : [];
 
-  const pm = PORTFOLIO_DEMO ? DEMO_PAYMENT_METHOD : PAYMENT_METHODS.find((p) => p.id === payment);
+  const pm = (PORTFOLIO_DEMO ? PORTFOLIO_PAYMENT_METHODS : PAYMENT_METHODS).find((p) => p.id === payment);
   const storeProducts = useBookingStore((s) => s.products);
   const fetchPaymentMethods = useBookingStore((s) => s.fetchPaymentMethods);
 
