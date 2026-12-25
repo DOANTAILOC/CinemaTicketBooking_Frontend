@@ -109,7 +109,7 @@ export default function HeroSlider({ movies }) {
             <SwiperSlide key={movie.id} className="relative w-full h-full group">
               {/* YouTube Video Background (Desktop only) - centered 16:9 stage with feathered dark sides */}
               <div className="hidden md:flex items-center justify-center absolute inset-0 w-full h-full overflow-hidden pointer-events-none select-none bg-bg-dark">
-                <div className="relative h-full aspect-video shrink-0 overflow-hidden bg-bg-dark">
+                <div className="relative h-full aspect-[2.2/1] shrink-0 overflow-hidden bg-bg-dark">
                   {/* Backdrop poster image: covers the iframe during initial buffering so YouTube UI controls stay completely hidden */}
                   <img
                     src={youtubeThumbnail}
@@ -125,7 +125,7 @@ export default function HeroSlider({ movies }) {
 
                   {index === activeIndex && videoId && (
                     <iframe
-                      className={`absolute inset-0 w-full h-full transition-opacity duration-1000 pointer-events-none select-none z-0 ${
+                      className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full aspect-video transition-opacity duration-1000 pointer-events-none select-none z-0 ${
                         isVideoReady ? 'opacity-90' : 'opacity-0'
                       }`}
                       src={`${embedUrl}?autoplay=1&mute=1&controls=0&loop=1&playlist=${videoId}&playsinline=1&enablejsapi=1&showinfo=0&rel=0&iv_load_policy=3&modestbranding=1&disablekb=1&fs=0&autohide=1&cc_load_policy=0`}
@@ -138,8 +138,8 @@ export default function HeroSlider({ movies }) {
                   )}
 
                   {/* Left/Right feathered edge gradients so the 16:9 video blends smoothly into dark sidebars */}
-                  <div className="absolute inset-y-0 left-0 w-24 lg:w-32 bg-gradient-to-r from-bg-dark via-bg-dark/60 to-transparent z-20" />
-                  <div className="absolute inset-y-0 right-0 w-24 lg:w-32 bg-gradient-to-l from-bg-dark via-bg-dark/60 to-transparent z-20" />
+                  <div className="absolute inset-y-0 left-0 w-24 lg:w-32 bg-gradient-to-r from-bg-dark from-10% via-bg-dark/65 to-transparent z-20" />
+                  <div className="absolute inset-y-0 right-0 w-24 lg:w-32 bg-gradient-to-l from-bg-dark from-10% via-bg-dark/65 to-transparent z-20" />
                 </div>
               </div>
 
