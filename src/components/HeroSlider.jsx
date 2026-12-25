@@ -107,34 +107,40 @@ export default function HeroSlider({ movies }) {
 
           return (
             <SwiperSlide key={movie.id} className="relative w-full h-full group">
-              {/* YouTube Video Background (Desktop only) */}
-              <div className="hidden md:block absolute inset-0 w-full h-full overflow-hidden pointer-events-none select-none bg-black">
-                {/* Backdrop poster image: covers the iframe during initial buffering so YouTube UI controls stay completely hidden */}
-                <img
-                  src={youtubeThumbnail}
-                  alt=""
-                  onError={(e) => {
-                    e.currentTarget.onerror = null;
-                    e.currentTarget.src = youtubeThumbnailFallback;
-                  }}
-                  className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 scale-[1.05] z-10 ${
-                    videoId && index === activeIndex && isVideoReady ? 'opacity-0' : 'opacity-85'
-                  }`}
-                />
-
-                {index === activeIndex && videoId && (
-                  <iframe
-                    className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-[120%] md:w-[100vw] md:h-[56.25vw] md:min-h-[100vh] md:min-w-[177.77vh] scale-[1.18] transition-opacity duration-1000 pointer-events-none select-none z-0 ${
-                      isVideoReady ? 'opacity-85' : 'opacity-0'
+              {/* YouTube Video Background (Desktop only) - centered 16:9 stage with feathered dark sides */}
+              <div className="hidden md:flex items-center justify-center absolute inset-0 w-full h-full overflow-hidden pointer-events-none select-none bg-bg-dark">
+                <div className="relative h-full aspect-video shrink-0 overflow-hidden bg-bg-dark">
+                  {/* Backdrop poster image: covers the iframe during initial buffering so YouTube UI controls stay completely hidden */}
+                  <img
+                    src={youtubeThumbnail}
+                    alt=""
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = youtubeThumbnailFallback;
+                    }}
+                    className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 z-10 ${
+                      videoId && index === activeIndex && isVideoReady ? 'opacity-0' : 'opacity-90'
                     }`}
-                    src={`${embedUrl}?autoplay=1&mute=1&controls=0&loop=1&playlist=${videoId}&playsinline=1&enablejsapi=1&showinfo=0&rel=0&iv_load_policy=3&modestbranding=1&disablekb=1&fs=0&autohide=1&cc_load_policy=0`}
-                    title={movie.title}
-                    tabIndex={-1}
-                    aria-hidden="true"
-                    frameBorder="0"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  ></iframe>
-                )}
+                  />
+
+                  {index === activeIndex && videoId && (
+                    <iframe
+                      className={`absolute inset-0 w-full h-full transition-opacity duration-1000 pointer-events-none select-none z-0 ${
+                        isVideoReady ? 'opacity-90' : 'opacity-0'
+                      }`}
+                      src={`${embedUrl}?autoplay=1&mute=1&controls=0&loop=1&playlist=${videoId}&playsinline=1&enablejsapi=1&showinfo=0&rel=0&iv_load_policy=3&modestbranding=1&disablekb=1&fs=0&autohide=1&cc_load_policy=0`}
+                      title={movie.title}
+                      tabIndex={-1}
+                      aria-hidden="true"
+                      frameBorder="0"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    ></iframe>
+                  )}
+
+                  {/* Left/Right feathered edge gradients so the 16:9 video blends smoothly into dark sidebars */}
+                  <div className="absolute inset-y-0 left-0 w-24 lg:w-32 bg-gradient-to-r from-bg-dark via-bg-dark/60 to-transparent z-20" />
+                  <div className="absolute inset-y-0 right-0 w-24 lg:w-32 bg-gradient-to-l from-bg-dark via-bg-dark/60 to-transparent z-20" />
+                </div>
               </div>
 
               {/* YouTube Thumbnail Background (Mobile only) */}
@@ -146,7 +152,7 @@ export default function HeroSlider({ movies }) {
                     e.currentTarget.onerror = null;
                     e.currentTarget.src = youtubeThumbnailFallback;
                   }}
-                  className="w-full h-full object-cover opacity-90 scale-[1.05]"
+                  className="w-full h-full object-cover opacity-90"
                 />
               </div>
 
@@ -159,7 +165,7 @@ export default function HeroSlider({ movies }) {
                 {/* Dark Overlays for Text Contrast */}
                 <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-bg-dark/80 via-bg-dark/25 to-transparent" />
                 <div className="hidden md:block absolute inset-0 bg-gradient-to-r from-bg-dark/55 via-transparent to-transparent" />
-                <div className="absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-bg-dark via-bg-dark/70 to-transparent" />
+                <div className="absolute inset-x-0 bottom-0 h-40 md:h-44 bg-gradient-to-t from-bg-dark via-bg-dark/55 to-transparent" />
               </div>
 
               {/* Content Overlay */}
