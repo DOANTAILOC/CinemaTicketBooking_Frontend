@@ -2,7 +2,7 @@
   {
     "id": 1,
     "title": "Mai",
-    "posterUrl": "https://cdn-images.vtv.vn/562122370168008704/2023/11/28/photo-1-17011453442011344132442.jpg",
+    "posterUrl": "/images/posters/mai.jpg",
     "genre": [
       "Tâm Lý",
       "Tình Cảm"
@@ -48,7 +48,7 @@
   {
     "id": 3,
     "title": "Đất Rừng Phương Nam",
-    "posterUrl": "https://upload.wikimedia.org/wikipedia/vi/thumb/8/8c/%C4%90%E1%BA%A5t_r%E1%BB%ABng_ph%C6%B0%C6%A1ng_Nam_-_Official_poster.jpg/250px-%C4%90%E1%BA%A5t_r%E1%BB%ABng_ph%C6%B0%C6%A1ng_Nam_-_Official_poster.jpg",
+    "posterUrl": "/images/posters/dat-rung-phuong-nam.jpg",
     "genre": [
       "Phiêu Lưu",
       "Kịch Tính"
@@ -72,7 +72,7 @@
   {
     "id": 4,
     "title": "Nhà Bà Nữ",
-    "posterUrl": "https://cdn.galaxycine.vn/media/2023/1/14/nha-ba-nu-1_1673711231096.jpg",
+    "posterUrl": "/images/posters/nha-ba-nu.jpg",
     "genre": [
       "Gia Đình",
       "Hài Hước"
@@ -121,7 +121,7 @@
   {
     "id": 6,
     "title": "Tiệc Trăng Máu",
-    "posterUrl": "https://upload.wikimedia.org/wikipedia/vi/c/cc/Tiec_trang_mau_poster.jpg",
+    "posterUrl": "/images/posters/tiec-trang-mau.jpg",
     "genre": [
       "Tâm Lý",
       "Hài Hước",
@@ -147,7 +147,7 @@
   {
     "id": 7,
     "title": "Em và Trịnh",
-    "posterUrl": "https://upload.wikimedia.org/wikipedia/vi/b/b3/Poster_gioi_thieu_phim_Em_va_Trinh.jpg",
+    "posterUrl": "/images/posters/em-va-trinh.jpg",
     "genre": [
       "Âm Nhạc",
       "Tiểu Sử",
@@ -172,7 +172,7 @@
   {
     "id": 8,
     "title": "Mắt Biếc",
-    "posterUrl": "https://i.pinimg.com/736x/f8/44/e4/f844e41e2a5376b9907175d0a22d63e0.jpg",
+    "posterUrl": "/images/posters/mat-biec.jpg",
     "genre": [
       "Tình Cảm",
       "Tâm Lý"
@@ -195,7 +195,7 @@
   {
     "id": 9,
     "title": "Kính Vạn Hoa",
-    "posterUrl": "https://picsum.photos/seed/9/300/450",
+    "posterUrl": "/images/posters/kinh-van-hoa.jpg",
     "genre": [
       "Phiêu Lưu",
       "Gia Đình",
@@ -216,7 +216,7 @@
   {
     "id": 10,
     "title": "Lật Mặt 8",
-    "posterUrl": "https://picsum.photos/seed/10/300/450",
+    "posterUrl": "/images/posters/lat-mat-8.jpg",
     "genre": [
       "Hành Động",
       "Hài Hước"
@@ -237,7 +237,7 @@
   {
     "id": 11,
     "title": "Đất Rừng Phương Nam Phần 2",
-    "posterUrl": "https://picsum.photos/seed/11/300/450",
+    "posterUrl": "/images/posters/dat-rung-phuong-nam-2.jpg",
     "genre": [
       "Phiêu Lưu",
       "Lịch Sử"
@@ -259,7 +259,7 @@
   {
     "id": 12,
     "title": "Công Tử Bạc Liêu",
-    "posterUrl": "https://picsum.photos/seed/12/300/450",
+    "posterUrl": "/images/posters/cong-tu-bac-lieu.jpg",
     "genre": [
       "Hài Hước",
       "Lịch Sử",
