@@ -72,7 +72,7 @@ export default function ComboSelection({ booking, setBooking }) {
         {loading && products.length === 0 ? (
           Array.from({ length: 4 }).map((_, i) => (
             <div key={i} className="flex items-center gap-3.5 p-3.5 rounded-xl border border-white/6 bg-zinc-950/40 animate-pulse">
-              <div className="w-14 h-14 rounded-xl shrink-0 bg-white/5" />
+              <div className="w-24 h-16 sm:w-28 sm:h-[74px] rounded-xl shrink-0 bg-white/5" />
               <div className="flex-1 space-y-2">
                 <div className="h-3 rounded w-1/2 bg-white/5" />
                 <div className="h-2.5 rounded w-3/4 bg-white/5" />
@@ -118,7 +118,7 @@ export default function ComboSelection({ booking, setBooking }) {
                 )}
 
                 <div
-                  className={`relative z-10 w-14 h-14 rounded-xl flex items-center justify-center shrink-0 overflow-hidden ${
+                  className={`relative z-10 w-24 h-16 sm:w-28 sm:h-[74px] rounded-xl flex items-center justify-center shrink-0 overflow-hidden ${
                     isFeatured ? 'bg-[#CF0F47]/15 border border-[#CF0F47]/30' : 'bg-white/5'
                   }`}
                 >

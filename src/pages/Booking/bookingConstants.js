@@ -59,11 +59,48 @@ export const getCouplePair = (row, col) => {
 };
 
 export const COMBOS = [
-  { id: 'c5', name: 'Combo Đôi', desc: '1 Bắp rang lớn + 2 Nước ngọt vừa', price: 99_000, originalPrice: 120_000, icon: '🍿🥤', badge: 'Tiết kiệm 21k' },
-  { id: 'c1', name: 'Bắp rang bơ vừa', desc: 'Vị mặn hoặc ngọt, size M', price: 45_000, icon: '🍿' },
-  { id: 'c2', name: 'Bắp rang bơ lớn', desc: 'Vị mặn hoặc ngọt, size L', price: 60_000, icon: '🍿' },
-  { id: 'c3', name: 'Nước ngọt vừa', desc: 'Coca-Cola / Sprite / Fanta, 330ml', price: 30_000, icon: '🥤' },
-  { id: 'c4', name: 'Nước ngọt lớn', desc: 'Coca-Cola / Sprite / Fanta, 500ml', price: 40_000, icon: '🥤' },
+  {
+    id: 'c5',
+    name: 'Combo 2 Big Extra Premium',
+    desc: '1 Bắp lớn + 2 Pepsi lớn + 1 Snack rong biển Wow Mini',
+    price: 149_000,
+    originalPrice: 175_000,
+    badge: 'Tiết kiệm 26k',
+    image: '/images/Product/Combo%202%20Big%20Extra%20Premium.webp',
+    icon: '🍿🥤',
+  },
+  {
+    id: 'c1',
+    name: 'Combo 2 Big Extra',
+    desc: '1 Bắp lớn + 2 Pepsi lớn + 1 Snack nui giòn Rec Rec',
+    price: 139_000,
+    image: '/images/Product/Combo%202%20Big%20Extra.png',
+    icon: '🍿🥤',
+  },
+  {
+    id: 'c2',
+    name: 'Snacking Combo 2X',
+    desc: '1 Bắp lớn + 2 Pepsi lớn + 1 Gà rán giòn',
+    price: 159_000,
+    image: '/images/Product/Snacking%20Combo%202X.webp',
+    icon: '🍿🍗',
+  },
+  {
+    id: 'c3',
+    name: 'Combo 1 Big Extra Premium',
+    desc: '1 Bắp lớn + 1 Pepsi lớn + 1 Snack rong biển Wow Mini',
+    price: 119_000,
+    image: '/images/Product/Combo%201%20Big%20ExTra%20Premium.png',
+    icon: '🍿🥤',
+  },
+  {
+    id: 'c4',
+    name: 'Combo 1 Big Extra',
+    desc: '1 Bắp lớn + 1 Pepsi lớn + 1 Snack nui giòn Rec Rec',
+    price: 109_000,
+    image: '/images/Product/Combo%201%20Big%20Extra.webp',
+    icon: '🍿🥤',
+  },
 ];
 
 export const PAYMENT_LOGOS = {
