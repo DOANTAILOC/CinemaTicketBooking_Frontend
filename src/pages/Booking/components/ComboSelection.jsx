@@ -150,16 +150,22 @@ export default function ComboSelection({ booking, setBooking }) {
                   </div>
 
                   <div className="flex items-center justify-between gap-2 pt-0.5">
-                    <p className={`text-xs sm:text-sm font-extrabold tabular-nums truncate ${isFeatured ? 'text-amber-400' : 'text-white'}`}>
-                      {fmtVND(combo.price)}
+                    <div className="min-w-0 flex flex-col sm:flex-row sm:items-baseline sm:gap-1.5 leading-tight">
+                      <span className={`text-xs sm:text-sm font-extrabold tabular-nums whitespace-nowrap ${isFeatured ? 'text-amber-400' : 'text-white'}`}>
+                        {fmtVND(combo.price)}
+                      </span>
                       {qty >= 2 ? (
-                        <span className="ml-1.5 text-[#CF0F47] text-[11px] sm:text-xs font-bold">= {fmtVND(combo.price * qty)}</span>
+                        <span className="text-[#CF0F47] text-[10px] sm:text-xs font-bold tabular-nums whitespace-nowrap">
+                          = {fmtVND(combo.price * qty)}
+                        </span>
                       ) : (
                         combo.originalPrice > combo.price && (
-                          <span className="ml-1.5 text-zinc-500 text-xs font-medium line-through">{fmtVND(combo.originalPrice)}</span>
+                          <span className="text-zinc-500 text-[10px] sm:text-xs font-medium line-through tabular-nums whitespace-nowrap">
+                            {fmtVND(combo.originalPrice)}
+                          </span>
                         )
                       )}
-                    </p>
+                    </div>
 
                     <div className="flex items-center gap-1.5 shrink-0">
                       <button

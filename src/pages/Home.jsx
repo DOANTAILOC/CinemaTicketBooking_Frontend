@@ -177,7 +177,7 @@ export default function Home() {
       <HeroSlider movies={nowShowing} />
 
       {/* 2. Movies Grid Section */}
-      <section className="max-w-7xl mx-auto px-4 mt-14 md:mt-16 text-left">
+      <section className="max-w-7xl mx-auto px-4 mt-4 md:mt-8 text-left">
         {/* Section Title */}
         <ScrollReveal direction="up">
           <div className="flex items-center space-x-2 mb-6 border-b border-[#222222] pb-4">

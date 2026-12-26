@@ -248,7 +248,7 @@ export default function SuccessScreen({ booking }) {
           style={{
             fontFamily: 'var(--font-google-sans)',
             opacity: mounted ? 1 : 0,
-            transform: mounted ? 'translateY(0) scale(1)' : 'translateY(12px) scale(0.98)',
+            transform: mounted ? 'scale(1)' : 'scale(0.97)',
           }}
         >
           {/* Success Checkmark Circle */}

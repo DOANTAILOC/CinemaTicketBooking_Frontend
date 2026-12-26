@@ -239,7 +239,7 @@ export default function HeroSlider({ movies }) {
       </Swiper>
 
       {/* 2. Bottom Sliding Posters: Trending List below the Banner */}
-      <div className="max-w-7xl mx-auto px-4 pt-5 pb-6 relative">
+      <div className="max-w-7xl mx-auto px-4 pt-4 md:pt-5 pb-2 md:pb-4 relative">
         <div className="flex justify-between items-center mb-4">
           <SectionHeading>Trending</SectionHeading>
 
@@ -279,7 +279,7 @@ export default function HeroSlider({ movies }) {
             1024: { slidesPerView: 6, spaceBetween: 20 },
           }}
           onSwiper={(swiper) => (thumbsSwiperRef.current = swiper)}
-          className="w-full overflow-visible py-4 px-2"
+          className="w-full overflow-visible py-2 md:py-3 px-2"
         >
           {sortedFeaturedMovies.map((movie, index) => (
             <SwiperSlide key={movie.id} className="py-2">

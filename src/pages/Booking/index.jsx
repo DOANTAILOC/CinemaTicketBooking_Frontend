@@ -282,7 +282,7 @@ function Booking() {
 
   // Scroll to top on step change
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
   }, [step]);
 
   // Khởi động WebSocket realtime sync ở tầng Booking (tồn tại xuyên suốt mọi bước, không bị ngắt khi chuyển step)
