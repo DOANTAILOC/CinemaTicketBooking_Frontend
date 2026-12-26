@@ -194,89 +194,121 @@
   },
   {
     "id": 9,
-    "title": "Kính Vạn Hoa",
-    "posterUrl": "/images/posters/kinh-van-hoa.jpg",
+    "title": "La La Land / Những Kẻ Khờ Mộng Mơ",
+    "posterUrl": "/images/posters/la-la-land.jpg",
+    "country": "Mỹ",
     "genre": [
-      "Phiêu Lưu",
-      "Gia Đình",
-      "Hài Hước"
+      "Hài",
+      "Nhạc Kịch",
+      "Tâm Lý"
     ],
-    "duration": 115,
+    "duration": 128,
     "rating": 0.0,
-    "releaseDate": "2026-12-25",
+    "releaseDate": "2027-01-13",
     "status": "coming-soon",
-    "trailerUrl": "https://www.youtube.com/embed/EX6clvId19s",
-    "description": "Dự án điện ảnh chuyển thể từ bộ truyện kinh điển của nhà văn Nguyễn Nhật Ánh, kể về những chuyến phiêu lưu kỳ thú của bộ ba Quý ròm, Hạnh và Tiểu Long.",
-    "ageRating": "P",
+    "trailerUrl": "https://www.youtube.com/embed/2V1HxmmbORM",
+    "description": "La La Land là câu chuyện tình yêu tuyệt đẹp thời hiện đại giữa chàng nhạc công piano tài hoa chuyên diễn tại các quán bar Sebastian (Ryan Gosling) và cô diễn viên xinh đẹp Mia Dolan (Emma Stone). Thế nhưng, ở thiên đường điện ảnh Hollywood, tình yêu và sự thành công dường như không thể song hành. Khi thành công và sự nổi tiếng đến, họ sẽ phải đối mặt ra sao?\n\nLa La Land là tác phẩm của đạo diễn kiêm biên kịch Damien Chazelle. Bộ đã thắng nhiều giải Liên hoan phim và đang tràn trề cơ hội nhận những vinh quang cao quý nhất tại Oscar.\n\nLa La Land chiếu lại từ 13.01.2027.",
+    "ageRating": "",
     "cast": [
-      "Diễn viên trẻ triển vọng"
+      "Emma Stone",
+      "Ryan Gosling"
     ],
-    "director": "Võ Thanh Hòa"
+    "director": "Damien Chazelle"
   },
   {
     "id": 10,
-    "title": "Lật Mặt 8",
-    "posterUrl": "/images/posters/lat-mat-8.jpg",
+    "title": "Kỷ Băng Hà: Điểm Bùng Nổ",
+    "posterUrl": "/images/posters/ice-age-boiling-point.jpg",
+    "country": "Mỹ, Brazil",
     "genre": [
-      "Hành Động",
-      "Hài Hước"
+      "Hoạt Hình",
+      "Phiêu Lưu",
+      "Hài"
     ],
-    "duration": 120,
+    "duration": 0,
     "rating": 0.0,
-    "releaseDate": "2027-04-30",
+    "releaseDate": "2027-02-05",
     "status": "coming-soon",
-    "trailerUrl": "https://www.youtube.com/embed/d1ZHdosjNX8",
-    "description": "Phần tiếp theo của thương hiệu phim ăn khách nhất Việt Nam của đạo diễn Lý Hải, hứa hẹn những pha hành động kịch tính và tiếng cười sảng khoái.",
-    "ageRating": "T16",
+    "trailerUrl": "https://www.youtube.com/embed/IdFtC4H0BkU",
+    "description": "Kỷ Băng Hà: Điểm Bùng Nổ do John Donkin (Kỷ băng hà: Cuộc phiêu lưu của Buck Wild) đạo diễn và Lori Forte (Kỷ Băng Hà & Kỷ Băng Hà: Trời Sập) đảm nhận vai trò nhà sản xuất.\n\nPhim mới Ice Age: Boiling Point/ Kỷ Băng Hà: Điểm Bùng Nổ dự kiến khởi chiếu 05.02.2027 tại các rạp chiếu phim toàn quốc.",
+    "ageRating": "",
     "cast": [
-      "Lý Hải",
-      "Dàn diễn viên bí mật"
+      "Denis Leary",
+      "John Leguizamo",
+      "Simon Pegg"
     ],
-    "director": "Lý Hải"
+    "director": "John C. Donkin"
   },
   {
     "id": 11,
-    "title": "Đất Rừng Phương Nam Phần 2",
-    "posterUrl": "/images/posters/dat-rung-phuong-nam-2.jpg",
+    "title": "Một Giữa Vạn Người",
+    "posterUrl": "/images/posters/mot-giua-van-nguoi.jpg",
+    "country": "Việt Nam",
     "genre": [
-      "Phiêu Lưu",
-      "Lịch Sử"
+      "Tâm Lý",
+      "Gia Đình"
     ],
-    "duration": 125,
+    "duration": 0,
     "rating": 0.0,
-    "releaseDate": "2026-10-20",
+    "releaseDate": "2027-03-05",
     "status": "coming-soon",
-    "trailerUrl": "https://www.youtube.com/embed/hktzirCnJmQ",
-    "description": "Hành trình tiếp theo của cậu bé An khi trưởng thành và tham gia sâu hơn vào các cuộc kháng chiến giữ đất quê hương Nam Bộ.",
-    "ageRating": "K",
+    "trailerUrl": "https://www.youtube.com/embed/E5lGTHqxU-g",
+    "description": "Ở tuổi 55 với thân hình 120kg, Tuấn Anh bỗng mất trắng sự nghiệp sau đợt cắt giảm nhân sự. Giữa ngã rẽ chênh vênh của cuộc đời, ông buộc phải dấn thân vào những hành trình mưu sinh tréo ngoe để tìm lại giá trị bản thân và giữ vững vai trò trụ cột gia đình.\n\nPhim mới Một Giữa Vạn Người khởi chiếu 05.03.2027 tại các rạp chiếu phim toàn quốc.",
+    "ageRating": "",
     "cast": [
-      "Hạo Khang",
-      "Trấn Thành",
-      "Tiến Luật"
+      "Quốc Cường",
+      "Anh Thư",
+      "Phương Thanh",
+      "Ma Ran Đô",
+      "Hạo Khang"
     ],
-    "director": "Nguyễn Quang Dũng"
+    "director": "Nguyễn Nhật Duy"
   },
   {
     "id": 12,
-    "title": "Công Tử Bạc Liêu",
-    "posterUrl": "/images/posters/cong-tu-bac-lieu.jpg",
+    "title": "Không Đơn Độc",
+    "posterUrl": "/images/posters/not-alone.jpg",
+    "country": "Mỹ",
     "genre": [
-      "Hài Hước",
-      "Lịch Sử",
-      "Tâm Lý"
+      "Hoạt Hình",
+      "Lãng Mạn"
     ],
-    "duration": 112,
+    "duration": 0,
     "rating": 0.0,
-    "releaseDate": "2026-09-15",
+    "releaseDate": "2027-04-16",
     "status": "coming-soon",
-    "trailerUrl": "https://www.youtube.com/embed/IikaP0KJWTsQ",
-    "description": "Phim lấy cảm hứng từ cuộc đời của Trần Trinh Huy, một vị công tử giàu có bậc nhất Nam Kỳ đầu thế kỷ 20 với những giai thoại ăn chơi nức tiếng.",
-    "ageRating": "T16",
+    "trailerUrl": "https://www.youtube.com/embed/s6TxNqTonNU",
+    "description": "Một thợ máy tên lửa và một nhà thực vật học vũ trụ đang chuẩn bị cho một vụ phóng tên lửa mang tính cách mạng, họ vô tình nảy sinh tình cảm với nhau. Trong khi đó, ba người ngoài hành tinh bỏ trốn tìm nơi trú ẩn trong nhà thợ máy, tìm cách dùng tên lửa như một phương tiện trốn thoát.\n\nPhim mới Not Alone/ Không Đơn Độc khởi chiếu 16.04.2027 tại các rạp chiếu phim toàn quốc.",
+    "ageRating": "",
     "cast": [
-      "Song Luân",
-      "Kaity Nguyễn",
-      "NSƯT Thành Lộc"
+      "Timothée Chalamet",
+      "Selena Gomez"
     ],
-    "director": "Lý Minh Thắng"
+    "director": "Jonathan Del Val, Claire Dodgson, Eric Guillon"
+  },
+  {
+    "id": 13,
+    "title": "Người Nhện: Vượt Xa Vũ Trụ Nhện",
+    "posterUrl": "/images/posters/spider-man-beyond-the-spider-verse.jpg",
+    "country": "Mỹ",
+    "genre": [
+      "Hoạt Hình",
+      "Phiêu Lưu",
+      "Hành Động"
+    ],
+    "duration": 0,
+    "rating": 0.0,
+    "releaseDate": "2027-06-18",
+    "status": "coming-soon",
+    "trailerUrl": "https://www.youtube.com/embed/lR-fehIGQF0",
+    "description": "Spider-Man: Beyond The Spider-Verse bắt đầu ngay sau các sự kiện của Spider-Man: Across The Spider-Verse (2023), theo chân Miles Morales bị mắc kẹt và phải chạy trốn trong một vũ trụ song song trong khi cố gắng cứu gia đình mình.\n\nPhim mới Spider-Man: Beyond The Spider-Verse/ Người Nhện: Vượt Xa Vũ Trụ Nhện dự kiến khởi chiếu 18.06.2027 tại các rạp chiếu phim toàn quốc.",
+    "ageRating": "",
+    "cast": [
+      "Brian Tyree Henry",
+      "Shameik Moore",
+      "Oscar Isaac",
+      "Hailee Steinfeld"
+    ],
+    "director": "Bob Persichetti, Justin K. Thompson"
   }
 ]
