@@ -500,49 +500,82 @@ export default function ShowtimeSelection({ booking, setBooking, movies, dateWin
           style={{ maxHeight: showtimeOpen ? '9999px' : '0px' }}
         >
           <div className="border-t border-white/6">
-            <div className="flex items-center justify-center gap-3 px-4 py-5 border-b border-white/5 bg-transparent">
-              <button
-                onClick={() => setDateWindowStart((s) => Math.max(0, s - 1))}
-                disabled={dateWindowStart === 0}
-                className="w-8 h-8 rounded-full flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/8 transition-all cursor-pointer disabled:opacity-30 disabled:cursor-default"
-              >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-4 h-4">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M15 18l-6-6 6-6" />
-                </svg>
-              </button>
-              <div className="flex gap-2 justify-center">
-                {visibleDates.map((d) => {
+            <div className="border-b border-white/5 bg-transparent">
+              {/* Mobile: horizontally scrollable strip of all available dates */}
+              <div className="flex sm:hidden items-center gap-2 overflow-x-auto px-4 py-4 scrollbar-thin scrollbar-thumb-zinc-800">
+                {availableDates.map((d) => {
                   const sel = booking.date?.key === d.key;
                   return (
                     <button
                       key={d.key}
-                      id={`date-${d.key}`}
+                      id={`date-mobile-${d.key}`}
+                      type="button"
                       onClick={() => setBooking((b) => ({ ...b, date: d, showtime: null }))}
-                      className="w-[72px] h-[56px] flex flex-col items-center justify-center rounded-xl border transition-all duration-200 cursor-pointer"
+                      className="shrink-0 min-w-[66px] h-[54px] px-2 flex flex-col items-center justify-center rounded-xl border transition-all duration-200 cursor-pointer"
                       style={{
                         background: sel ? 'var(--color-select)' : 'rgba(255,255,255,0.03)',
                         borderColor: sel ? 'var(--color-select)' : 'rgba(255,255,255,0.07)',
                       }}
                     >
-                      <span className="font-bold text-xs" style={{ color: sel ? '#fff' : '#8A8A8A' }}>
+                      <span className="font-bold text-xs whitespace-nowrap" style={{ color: sel ? '#fff' : '#8A8A8A' }}>
                         {d.dayLabel}
                       </span>
-                      <span className="text-xs mt-0.5" style={{ color: sel ? '#E6E6E6' : '#555' }}>
+                      <span className="text-xs mt-0.5 tabular-nums whitespace-nowrap" style={{ color: sel ? '#E6E6E6' : '#555' }}>
                         {d.dateLabel}
                       </span>
                     </button>
                   );
                 })}
               </div>
-              <button
-                onClick={() => setDateWindowStart((s) => Math.min(availableDates.length - 5, s + 1))}
-                disabled={dateWindowStart >= availableDates.length - 5}
-                className="w-8 h-8 rounded-full flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/8 transition-all cursor-pointer disabled:opacity-30 disabled:cursor-default"
-              >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-4 h-4">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 18l6-6-6-6" />
-                </svg>
-              </button>
+
+              {/* Desktop: 5-date carousel with prev/next arrows */}
+              <div className="hidden sm:flex items-center justify-center gap-3 px-4 py-5">
+                <button
+                  type="button"
+                  onClick={() => setDateWindowStart((s) => Math.max(0, s - 1))}
+                  disabled={dateWindowStart === 0}
+                  className="w-8 h-8 rounded-full flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/8 transition-all cursor-pointer disabled:opacity-30 disabled:cursor-default"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-4 h-4">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M15 18l-6-6 6-6" />
+                  </svg>
+                </button>
+                <div className="flex gap-2 justify-center">
+                  {visibleDates.map((d) => {
+                    const sel = booking.date?.key === d.key;
+                    return (
+                      <button
+                        key={d.key}
+                        id={`date-${d.key}`}
+                        type="button"
+                        onClick={() => setBooking((b) => ({ ...b, date: d, showtime: null }))}
+                        className="w-[72px] h-[56px] flex flex-col items-center justify-center rounded-xl border transition-all duration-200 cursor-pointer"
+                        style={{
+                          background: sel ? 'var(--color-select)' : 'rgba(255,255,255,0.03)',
+                          borderColor: sel ? 'var(--color-select)' : 'rgba(255,255,255,0.07)',
+                        }}
+                      >
+                        <span className="font-bold text-xs" style={{ color: sel ? '#fff' : '#8A8A8A' }}>
+                          {d.dayLabel}
+                        </span>
+                        <span className="text-xs mt-0.5 tabular-nums" style={{ color: sel ? '#E6E6E6' : '#555' }}>
+                          {d.dateLabel}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setDateWindowStart((s) => Math.min(Math.max(0, availableDates.length - 5), s + 1))}
+                  disabled={dateWindowStart >= Math.max(0, availableDates.length - 5)}
+                  className="w-8 h-8 rounded-full flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/8 transition-all cursor-pointer disabled:opacity-30 disabled:cursor-default"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-4 h-4">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 18l6-6-6-6" />
+                  </svg>
+                </button>
+              </div>
             </div>
 
             <div className="px-5 py-5 space-y-6">
