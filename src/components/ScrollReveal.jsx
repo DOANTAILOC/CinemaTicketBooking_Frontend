@@ -15,15 +15,16 @@ export default function ScrollReveal({
   const ref = useRef(null);
 
   useEffect(() => {
+    const thresholds = Array.from(new Set([0, 0.01, 0.05, threshold])).sort((a, b) => a - b);
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
+        if (entry.isIntersecting && (entry.intersectionRatio >= threshold || entry.intersectionRect.height >= 60)) {
           setIsVisible(true);
           observer.unobserve(entry.target);
         }
       },
       {
-        threshold,
+        threshold: thresholds,
         rootMargin: '0px 0px -40px 0px'
       }
     );

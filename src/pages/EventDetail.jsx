@@ -73,8 +73,7 @@ export default function EventDetail() {
 
       {/* Main Event Article Container - Matched to max-w-7xl */}
       <section className="max-w-7xl mx-auto px-4">
-        <ScrollReveal direction="up">
-          <article className="bg-zinc-950 border border-zinc-800 rounded-2xl overflow-hidden shadow-2xl space-y-6 p-6 sm:p-10">
+        <article className="bg-zinc-950 border border-zinc-800 rounded-2xl overflow-hidden shadow-2xl space-y-6 p-6 sm:p-10">
             {/* Event Title */}
             <h1 className="text-2xl sm:text-3xl font-extrabold text-white leading-tight">
               {preventOrphan(event.title) || 'Sự kiện'}
@@ -113,8 +112,7 @@ export default function EventDetail() {
                 Đặt vé ngay
               </button>
             </div>
-          </article>
-        </ScrollReveal>
+        </article>
       </section>
 
       {/* Related Events Section (Poster Grid - Matched to max-w-7xl) */}
