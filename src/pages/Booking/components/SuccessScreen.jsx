@@ -277,10 +277,10 @@ export default function SuccessScreen({ booking }) {
           </div>
 
           <h1 className="text-lg sm:text-xl font-bold text-white mb-1" style={{ fontFamily: 'var(--font-google-sans)' }}>
-            {PORTFOLIO_DEMO ? 'Đã tạo vé mẫu!' : 'Thanh toán thành công!'}
+            Thanh toán thành công!
           </h1>
           <p className="text-xs sm:text-sm text-[#8A8A8A] mb-3.5">
-            {PORTFOLIO_DEMO ? 'Vé này chỉ dùng để xem thử luồng đặt vé.' : 'Hóa đơn đặt vé đã được lưu vào hệ thống.'}
+            Hóa đơn đặt vé đã được lưu vào hệ thống.
           </p>
 
           {/* ── BẢNG THÔNG TIN HÓA ĐƠN (BORDER ONLY) ── */}

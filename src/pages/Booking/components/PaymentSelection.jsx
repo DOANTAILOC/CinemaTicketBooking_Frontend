@@ -62,7 +62,7 @@ export default function PaymentSelection({ booking, setBooking }) {
       <div className="px-5 py-4 border-b border-white/6 text-left">
         <h2 className="text-white font-bold text-sm">Phương thức thanh toán</h2>
         <p className="text-zinc-400 text-xs mt-0.5">
-          {PORTFOLIO_DEMO ? 'Các phương thức dưới đây đều là mô phỏng. Không cần nhập thông tin thanh toán.' : 'Chọn phương thức thanh toán phù hợp'}
+          Chọn phương thức thanh toán phù hợp
         </p>
       </div>
       <div className="p-3.5 space-y-2">

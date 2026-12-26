@@ -606,11 +606,6 @@ function Booking() {
     }
     
     setStepLoading(false);
-    
-    if (PORTFOLIO_DEMO) {
-      setStep('success');
-      return;
-    }
 
     // Now route depending on payment method
     if (payment === 'VNPAY') {
@@ -1572,7 +1567,7 @@ function Booking() {
                   />
                   <span className="text-[11px] text-text-sub3 leading-snug">
                     Tôi xác nhận các thông tin đặt vé đã chính xác.<br />
-                    {PORTFOLIO_DEMO ? 'Đây là lượt đặt vé mô phỏng.' : <>Tôi đồng ý với các <span className="text-cta font-bold hover:underline">Điều khoản dịch vụ</span> và <span className="text-cta font-bold hover:underline">Chính sách bảo mật</span>.</>}
+                    Tôi đồng ý với các <span className="text-cta font-bold hover:underline">Điều khoản dịch vụ</span> và <span className="text-cta font-bold hover:underline">Chính sách bảo mật</span>.
                   </span>
                 </label>
 
@@ -1590,7 +1585,7 @@ function Booking() {
                       : 'bg-zinc-800 text-zinc-500 cursor-not-allowed'
                   }`}
                 >
-                  {PORTFOLIO_DEMO ? 'Xác nhận vé mẫu' : 'Thanh Toán'}
+                  Thanh Toán
                 </button>
               </div>
             </div>
